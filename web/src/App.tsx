@@ -484,17 +484,26 @@ ${target.recipients.map((r) => `    { address: "${r.address}", bps: ${r.bps} }`)
               )}
             </div>
 
-            <select
-              id="nav-network"
-              name="network"
-              aria-label="Stellar network"
-              className="select-compact"
-              value={network}
-              onChange={(e) => setNetwork(e.target.value as "testnet" | "mainnet")}
-            >
-              <option value="testnet">Testnet</option>
-              <option value="mainnet">Mainnet</option>
-            </select>
+            <div className="network-switch" role="group" aria-label="Stellar network">
+              <button
+                type="button"
+                className={`network-opt ${network === "testnet" ? "active" : ""}`}
+                aria-pressed={network === "testnet"}
+                onClick={() => setNetwork("testnet")}
+              >
+                <span className="net-dot net-dot-test" aria-hidden="true" />
+                Testnet
+              </button>
+              <button
+                type="button"
+                className={`network-opt ${network === "mainnet" ? "active" : ""}`}
+                aria-pressed={network === "mainnet"}
+                onClick={() => setNetwork("mainnet")}
+              >
+                <span className="net-dot net-dot-main" aria-hidden="true" />
+                Mainnet
+              </button>
+            </div>
 
             <button
               type="button"
