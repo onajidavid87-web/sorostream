@@ -31,7 +31,7 @@ export function VestingCurve({
   const nowRatio = Math.min(Math.max((clampedNow - startTime) / duration, 0), 1);
 
   const W = 600;
-  const H = 68;
+  const H = 64;
   const padY = 6;
   const innerH = H - padY * 2;
 
@@ -76,29 +76,22 @@ export function VestingCurve({
         <svg
           viewBox={`0 0 ${W} ${H}`}
           preserveAspectRatio="none"
-          style={{ width: "100%", height: "64px", display: "block" }}
+          style={{ width: "100%", height: "60px", display: "block" }}
           role="img"
           aria-label={`Vesting curve: ${pct}% vested (${vestedAmount} of ${totalAmount} ${token})`}
         >
           <defs>
             <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#10B981" stopOpacity="0.4" />
-              <stop offset="100%" stopColor="#10B981" stopOpacity="0.03" />
+              <stop offset="0%" stopColor="#059669" stopOpacity="0.25" />
+              <stop offset="100%" stopColor="#059669" stopOpacity="0.03" />
             </linearGradient>
           </defs>
 
-          <line
-            x1="0"
-            y1={toY(0)}
-            x2={W}
-            y2={toY(0)}
-            stroke="rgba(255,255,255,0.08)"
-            strokeWidth="1"
-          />
+          <line x1="0" y1={toY(0)} x2={W} y2={toY(0)} stroke="#E2E8F0" strokeWidth="1" />
 
           <polyline
             fill="none"
-            stroke="#475569"
+            stroke="#94A3B8"
             strokeWidth="1.5"
             strokeDasharray="5 4"
             vectorEffect="non-scaling-stroke"
@@ -113,7 +106,7 @@ export function VestingCurve({
               y1={0}
               x2={cliffX}
               y2={H}
-              stroke="#F59E0B"
+              stroke="#B45309"
               strokeWidth="1.25"
               strokeDasharray="3 3"
               vectorEffect="non-scaling-stroke"
@@ -125,7 +118,7 @@ export function VestingCurve({
             y1={0}
             x2={nowX}
             y2={H}
-            stroke={cancelled ? "#EF4444" : "#10B981"}
+            stroke={cancelled ? "#DC2626" : "#059669"}
             strokeWidth="1.75"
             vectorEffect="non-scaling-stroke"
           />
@@ -133,7 +126,7 @@ export function VestingCurve({
         <div className="curve-axis">
           <span>Start</span>
           {cliffRatio > 0 && cliffRatio < 1 && (
-            <span style={{ color: "#F59E0B" }}>Cliff ({Math.round(cliffRatio * 100)}%)</span>
+            <span style={{ color: "#B45309" }}>Cliff ({Math.round(cliffRatio * 100)}%)</span>
           )}
           <span>End</span>
         </div>

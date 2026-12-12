@@ -1,23 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import {
-  Activity,
-  CheckCircle2,
-  Clock,
-  Code2,
-  Coins,
-  Copy,
-  FastForward,
-  Layers,
-  Pause,
-  Play,
-  Plus,
-  RotateCcw,
-  ShieldCheck,
-  Trash2,
-  Wallet,
-  Waves,
-  XCircle,
-} from "lucide-react";
+import { Pause, Play, Plus, RotateCcw, Trash2, Waves } from "lucide-react";
 import { SPLIT_COLORS, SplitBar } from "./components/SplitBar";
 import { VestingCurve } from "./components/VestingCurve";
 
@@ -64,15 +46,15 @@ function computeVestedExact(stream: StreamItem, nowSec: number): number {
 
 function getStreamStatus(stream: StreamItem, nowSec: number) {
   if (stream.cancelled) {
-    return { key: "cancelled", label: "Cancelled", className: "status-cancelled" };
+    return { key: "cancelled", label: "Cancelled", className: "pill-cancelled" };
   }
   if (nowSec >= stream.endTime) {
-    return { key: "completed", label: "Completed", className: "status-completed" };
+    return { key: "completed", label: "Completed", className: "pill-completed" };
   }
   if (nowSec < stream.cliffTime) {
-    return { key: "cliff", label: "Cliff locked", className: "status-cliff" };
+    return { key: "cliff", label: "Cliff locked", className: "pill-cliff" };
   }
-  return { key: "streaming", label: "Streaming", className: "status-streaming" };
+  return { key: "streaming", label: "Streaming", className: "pill-streaming" };
 }
 
 function formatDuration(sec: number): string {
@@ -94,7 +76,6 @@ export default function App() {
   const [filter, setFilter] = useState<StreamFilter>("all");
   const [copiedSdk, setCopiedSdk] = useState(false);
 
-  // Smooth 100ms ticker for live fractional streaming accrual
   useEffect(() => {
     if (paused) return;
     const id = setInterval(() => {
@@ -171,7 +152,6 @@ export default function App() {
 
   const [selectedId, setSelectedId] = useState<number>(1);
 
-  // Create Stream Form State
   const [label, setLabel] = useState("Ecosystem Grant Split");
   const [token, setToken] = useState("USDC");
   const [totalAmount, setTotalAmount] = useState("8000");
@@ -401,7 +381,7 @@ export default function App() {
             {
               id: `cancel-${Date.now()}`,
               label: "Stream cancelled",
-              detail: `Refunded ${refunded.toLocaleString()} ${s.token} unvested balance to sender`,
+              detail: `Refunded ${refunded.toLocaleString()} ${s.token} unvested balance`,
               timestamp: Math.floor(nowSec),
             },
             ...s.events,
@@ -417,7 +397,7 @@ export default function App() {
     return `import { SoroStreamClient, NETWORK_PRESETS } from "@sorostream/sdk";
 
 const client = new SoroStreamClient({
-  contractId: "C...", // Deployed SoroStream contract
+  contractId: "C...",
   ...NETWORK_PRESETS.${network},
 });
 
@@ -436,754 +416,609 @@ ${target.recipients.map((r) => `    { address: "${r.address}", bps: ${r.bps} }`)
   }, [selectedStream, network]);
 
   return (
-    <div className="app-layout">
-      <aside className="rail">
-        <div>
-          <div className="rail-brand">
-            <div className="brand-mark" aria-hidden="true">
-              <Waves size={17} strokeWidth={2.4} />
+    <>
+      <header className="nav">
+        <div className="nav-inner">
+          <div className="nav-left">
+            <div className="brand">
+              <div className="brand-dot" aria-hidden="true">
+                <Waves size={14} strokeWidth={2.4} />
+              </div>
+              <span>SoroStream</span>
             </div>
-            <div>
-              <h1>SoroStream</h1>
-              <span>Soroban Treasury OS</span>
-            </div>
+
+            <nav className="nav-tabs" aria-label="Primary navigation">
+              <button
+                type="button"
+                className={`nav-tab ${activeTab === "streams" ? "active" : ""}`}
+                onClick={() => setActiveTab("streams")}
+              >
+                Streams
+              </button>
+              <button
+                type="button"
+                className={`nav-tab ${activeTab === "create" ? "active" : ""}`}
+                onClick={() => setActiveTab("create")}
+              >
+                Create
+              </button>
+              <button
+                type="button"
+                className={`nav-tab ${activeTab === "sdk" ? "active" : ""}`}
+                onClick={() => setActiveTab("sdk")}
+              >
+                SDK
+              </button>
+            </nav>
           </div>
 
-          <nav className="rail-nav" aria-label="Primary navigation">
-            <button
-              type="button"
-              className={`nav-item ${activeTab === "streams" ? "active" : ""}`}
-              onClick={() => setActiveTab("streams")}
-            >
-              <span className="nav-item-left">
-                <Activity size={15} aria-hidden="true" />
-                Streams & Splits
-              </span>
-              <span className="nav-count">{streams.length}</span>
-            </button>
-
-            <button
-              type="button"
-              className={`nav-item ${activeTab === "create" ? "active" : ""}`}
-              onClick={() => setActiveTab("create")}
-            >
-              <span className="nav-item-left">
-                <Plus size={15} aria-hidden="true" />
-                Create Stream
-              </span>
-            </button>
-
-            <button
-              type="button"
-              className={`nav-item ${activeTab === "sdk" ? "active" : ""}`}
-              onClick={() => setActiveTab("sdk")}
-            >
-              <span className="nav-item-left">
-                <Code2 size={15} aria-hidden="true" />
-                SDK & Contract
-              </span>
-            </button>
-          </nav>
-        </div>
-
-        <div className="rail-footer">
-          <div className="field" style={{ marginBottom: 4 }}>
-            <label htmlFor="rail-network" style={{ fontSize: "0.72rem" }}>
-              Network
-            </label>
-            <select
-              id="rail-network"
-              name="network"
-              value={network}
-              onChange={(e) => setNetwork(e.target.value as "testnet" | "mainnet")}
-            >
-              <option value="testnet">Stellar Testnet</option>
-              <option value="mainnet">Stellar Mainnet</option>
-            </select>
-          </div>
-
-          <div className="wallet-box">
-            <div className="wallet-status">
-              <span>{walletConnected ? "Freighter Connected" : "Wallet Disconnected"}</span>
-              <Wallet size={13} color={walletConnected ? "#10B981" : "#8E9BB3"} aria-hidden="true" />
-            </div>
-            <div className="wallet-addr">
-              {walletConnected ? "GCAESAR...7X2K" : "Connect to sign tx"}
-            </div>
-            <button
-              type="button"
-              className="btn btn-secondary btn-xs"
-              style={{ width: "100%", marginTop: 8 }}
-              onClick={() => setWalletConnected((w) => !w)}
-            >
-              {walletConnected ? "Disconnect" : "Connect Freighter"}
-            </button>
-          </div>
-        </div>
-      </aside>
-
-      <div className="stage">
-        <header className="stage-header">
-          <div className="stage-title">
-            <h2>
-              {activeTab === "streams" && "Treasury Streams & Revenue Splits"}
-              {activeTab === "create" && "Create Programmable Stream"}
-              {activeTab === "sdk" && "@sorostream/sdk Integration"}
-            </h2>
-            <p>
-              {activeTab === "streams" &&
-                "Real-time Soroban escrow streaming, cliff unlocks, and pro-rata claiming"}
-              {activeTab === "create" &&
-                "Configure linear vesting, cliff schedules, and multi-recipient basis-point splits"}
-              {activeTab === "sdk" &&
-                "Ready-to-run TypeScript transaction builder synced to your selected stream"}
-            </p>
-          </div>
-
-          <div className="stage-actions">
-            <div className="clock-bar" role="group" aria-label="Ledger time simulator">
-              <span className="clock-label">
+          <div className="nav-right">
+            <div className="clock-group" role="group" aria-label="Ledger time simulator">
+              <span className="clock-offset">
                 <span className={paused ? "dot-paused" : "dot-live"} aria-hidden="true" />
                 {simOffsetSec >= 0 ? `+${simOffsetSec}s` : `${simOffsetSec}s`}
               </span>
               <button
                 type="button"
-                className="btn btn-secondary btn-xs"
+                className="btn btn-xs"
                 onClick={() => setPaused((p) => !p)}
-                aria-label={paused ? "Resume simulation clock" : "Pause simulation clock"}
+                aria-label={paused ? "Resume clock" : "Pause clock"}
               >
-                {paused ? <Play size={12} aria-hidden="true" /> : <Pause size={12} aria-hidden="true" />}
+                {paused ? <Play size={11} aria-hidden="true" /> : <Pause size={11} aria-hidden="true" />}
               </button>
-              <button
-                type="button"
-                className="btn btn-secondary btn-xs"
-                onClick={() => handleTimeJump(30)}
-              >
-                <FastForward size={12} aria-hidden="true" />
+              <button type="button" className="btn btn-xs" onClick={() => handleTimeJump(30)}>
                 +30s
               </button>
-              <button
-                type="button"
-                className="btn btn-secondary btn-xs"
-                onClick={() => handleTimeJump(120)}
-              >
+              <button type="button" className="btn btn-xs" onClick={() => handleTimeJump(120)}>
                 +2m
               </button>
               {simOffsetSec !== 0 && (
                 <button
                   type="button"
-                  className="btn btn-secondary btn-xs"
+                  className="btn btn-xs"
                   onClick={handleResetClock}
-                  aria-label="Reset simulation time"
+                  aria-label="Reset clock"
                 >
-                  <RotateCcw size={12} aria-hidden="true" />
+                  <RotateCcw size={11} aria-hidden="true" />
                 </button>
               )}
             </div>
 
-            {activeTab !== "create" && (
+            <select
+              id="nav-network"
+              name="network"
+              aria-label="Stellar network"
+              className="select-compact"
+              value={network}
+              onChange={(e) => setNetwork(e.target.value as "testnet" | "mainnet")}
+            >
+              <option value="testnet">Testnet</option>
+              <option value="mainnet">Mainnet</option>
+            </select>
+
+            <button
+              type="button"
+              className="btn btn-sm mono"
+              onClick={() => setWalletConnected((w) => !w)}
+            >
+              {walletConnected ? "GCAESAR...7X2K" : "Connect Wallet"}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="container">
+        {activeTab === "streams" && (
+          <>
+            <div className="summary-strip">
+              <div className="summary-stats">
+                <div className="summary-stat">
+                  <label>Live Vested</label>
+                  <strong style={{ color: "var(--emerald)" }}>
+                    {telemetry.vested.toLocaleString(undefined, {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}
+                  </strong>
+                </div>
+                <div className="summary-stat">
+                  <label>Committed Escrow</label>
+                  <strong>{telemetry.escrowed.toLocaleString()}</strong>
+                </div>
+                <div className="summary-stat">
+                  <label>Claimed</label>
+                  <strong>{telemetry.claimed.toLocaleString()}</strong>
+                </div>
+                <div className="summary-stat">
+                  <label>Flow Rate</label>
+                  <strong>+{telemetry.flowPerSec.toFixed(1)}/s</strong>
+                </div>
+              </div>
+
               <button
                 type="button"
-                className="btn btn-primary btn-sm"
+                className="btn btn-primary"
                 onClick={() => setActiveTab("create")}
               >
                 <Plus size={14} aria-hidden="true" />
                 New Stream
               </button>
-            )}
-          </div>
-        </header>
+            </div>
 
-        <main className="stage-content">
-          {activeTab === "streams" && (
-            <>
-              <section className="hero-metrics" aria-label="Live treasury telemetry">
-                <div className="hero-metric">
-                  <div className="hero-metric-label">
-                    <span>Live Vested Balance</span>
-                    <Activity size={14} color="#10B981" aria-hidden="true" />
-                  </div>
-                  <div className="hero-metric-value" style={{ color: "#6EE7B7" }}>
-                    {telemetry.vested.toLocaleString(undefined, {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    })}
-                  </div>
-                  <div className="hero-metric-sub">
-                    Streaming +{telemetry.flowPerSec.toFixed(1)} tokens/sec across {telemetry.activeCount} active
+            <div className="workspace">
+              <section className="sheet" aria-label="Streams list">
+                <div className="sheet-header">
+                  <h2 className="sheet-title">Streams ({filteredStreams.length})</h2>
+                  <div className="filter-tabs" role="tablist" aria-label="Filter streams">
+                    {(
+                      [
+                        { id: "all", label: "All" },
+                        { id: "active", label: "Active" },
+                        { id: "completed", label: "Done" },
+                        { id: "cancelled", label: "Cancelled" },
+                      ] as const
+                    ).map((tab) => (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={filter === tab.id}
+                        className={`filter-tab ${filter === tab.id ? "active" : ""}`}
+                        onClick={() => setFilter(tab.id)}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
                   </div>
                 </div>
 
-                <div className="hero-metric">
-                  <div className="hero-metric-label">
-                    <span>Committed Escrow</span>
-                    <ShieldCheck size={14} color="#F59E0B" aria-hidden="true" />
-                  </div>
-                  <div className="hero-metric-value">{telemetry.escrowed.toLocaleString()}</div>
-                  <div className="hero-metric-sub">{streams.length} total contracts</div>
-                </div>
+                <div>
+                  {filteredStreams.map((stream) => {
+                    const vested = computeVestedExact(stream, nowSec);
+                    const pct =
+                      stream.totalAmount > 0
+                        ? Math.min(100, (vested / stream.totalAmount) * 100)
+                        : 0;
+                    const status = getStreamStatus(stream, nowSec);
+                    const isSelected = selectedStream?.id === stream.id;
 
-                <div className="hero-metric">
-                  <div className="hero-metric-label">
-                    <span>Claimed to Date</span>
-                    <Coins size={14} color="#8B5CF6" aria-hidden="true" />
-                  </div>
-                  <div className="hero-metric-value">{telemetry.claimed.toLocaleString()}</div>
-                  <div className="hero-metric-sub">
-                    {Math.max(0, Math.floor(telemetry.vested - telemetry.claimed)).toLocaleString()} ready to claim
-                  </div>
-                </div>
+                    return (
+                      <button
+                        type="button"
+                        key={stream.id}
+                        className={`stream-row ${isSelected ? "selected" : ""}`}
+                        onClick={() => setSelectedId(stream.id)}
+                      >
+                        <div className="stream-row-top">
+                          <span className="stream-name">{stream.label}</span>
+                          <span className={`pill ${status.className}`}>{status.label}</span>
+                        </div>
 
-                <div className="hero-metric">
-                  <div className="hero-metric-label">
-                    <span>Active Streams</span>
-                    <Layers size={14} color="#8E9BB3" aria-hidden="true" />
-                  </div>
-                  <div className="hero-metric-value">{telemetry.activeCount}</div>
-                  <div className="hero-metric-sub">
-                    {network === "testnet" ? "Soroban Testnet" : "Soroban Mainnet"}
-                  </div>
+                        <div className="progress-track">
+                          <div
+                            className="progress-fill"
+                            style={{
+                              width: `${pct}%`,
+                              backgroundColor: stream.cancelled
+                                ? "var(--red)"
+                                : status.key === "completed"
+                                  ? "var(--violet)"
+                                  : "var(--emerald)",
+                            }}
+                          />
+                        </div>
+
+                        <div className="stream-sub">
+                          <span className="mono">
+                            {vested.toLocaleString(undefined, {
+                              minimumFractionDigits: 1,
+                              maximumFractionDigits: 1,
+                            })}{" "}
+                            / {stream.totalAmount.toLocaleString()} {stream.token}
+                          </span>
+                          <span>{stream.recipients.length} recipients</span>
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
               </section>
 
-              <div className="streams-grid">
-                <section className="surface-card" aria-label="Stream directory">
-                  <div className="surface-header">
-                    <h3 className="surface-title">Streams ({filteredStreams.length})</h3>
-                    <div className="filter-tabs" role="tablist" aria-label="Filter streams">
-                      {(
-                        [
-                          { id: "all", label: "All" },
-                          { id: "active", label: "Active" },
-                          { id: "completed", label: "Done" },
-                          { id: "cancelled", label: "Cancelled" },
-                        ] as const
-                      ).map((tab) => (
+              {selectedStream && (
+                <section className="sheet" aria-label="Stream detail">
+                  <div className="sheet-header">
+                    <h2 className="sheet-title">Stream #{selectedStream.id}</h2>
+                    {selectedStream.cancellable &&
+                      !selectedStream.cancelled &&
+                      nowSec < selectedStream.endTime && (
                         <button
-                          key={tab.id}
                           type="button"
-                          role="tab"
-                          aria-selected={filter === tab.id}
-                          className={`filter-tab ${filter === tab.id ? "active" : ""}`}
-                          onClick={() => setFilter(tab.id)}
+                          className="btn btn-danger btn-xs"
+                          onClick={() => handleCancel(selectedStream.id)}
                         >
-                          {tab.label}
+                          Cancel & Refund
                         </button>
-                      ))}
-                    </div>
+                      )}
                   </div>
 
-                  <div>
-                    {filteredStreams.map((stream) => {
-                      const vested = computeVestedExact(stream, nowSec);
-                      const pct =
-                        stream.totalAmount > 0
-                          ? Math.min(100, (vested / stream.totalAmount) * 100)
-                          : 0;
-                      const status = getStreamStatus(stream, nowSec);
-                      const isSelected = selectedStream?.id === stream.id;
+                  <div className="detail-body">
+                    {(() => {
+                      const vested = computeVestedExact(selectedStream, nowSec);
+                      const vestedFloor = Math.floor(vested);
+                      const totalClaimed = selectedStream.recipients.reduce(
+                        (a, r) => a + r.claimed,
+                        0
+                      );
+                      const totalClaimable = selectedStream.recipients.reduce((acc, r) => {
+                        const entitled = Math.floor((vestedFloor * r.bps) / 10000);
+                        return acc + Math.max(0, entitled - r.claimed);
+                      }, 0);
+                      const duration = Math.max(
+                        1,
+                        selectedStream.endTime - selectedStream.startTime
+                      );
+                      const remainingSec = Math.max(0, selectedStream.endTime - nowSec);
+                      const ratePerSec = selectedStream.totalAmount / duration;
 
                       return (
-                        <button
-                          type="button"
-                          key={stream.id}
-                          className={`stream-list-item ${isSelected ? "selected" : ""}`}
-                          onClick={() => setSelectedId(stream.id)}
-                        >
-                          <div className="stream-row-top">
-                            <span className="stream-row-name">{stream.label}</span>
-                            <span className={`status-pill ${status.className}`}>
-                              {status.key === "streaming" && <Activity size={10} aria-hidden="true" />}
-                              {status.key === "cliff" && <Clock size={10} aria-hidden="true" />}
-                              {status.key === "completed" && <CheckCircle2 size={10} aria-hidden="true" />}
-                              {status.key === "cancelled" && <XCircle size={10} aria-hidden="true" />}
-                              {status.label}
-                            </span>
+                        <>
+                          <div className="detail-head">
+                            <div>
+                              <h2>{selectedStream.label}</h2>
+                              <div className="detail-meta">
+                                <span className="mono">
+                                  {ratePerSec.toFixed(2)} {selectedStream.token}/s
+                                </span>
+                                <span>
+                                  {selectedStream.cancelled
+                                    ? "Cancelled"
+                                    : remainingSec > 0
+                                      ? `${formatDuration(remainingSec)} left`
+                                      : "Fully vested"}
+                                </span>
+                                <span>
+                                  {selectedStream.cancellable ? "Cancellable" : "Irrevocable"}
+                                </span>
+                              </div>
+                            </div>
                           </div>
 
-                          <div className="mini-progress-track">
-                            <div
-                              className="mini-progress-fill"
-                              style={{
-                                width: `${pct}%`,
-                                backgroundColor: stream.cancelled
-                                  ? "#EF4444"
-                                  : status.key === "completed"
-                                    ? "#8B5CF6"
-                                    : "#10B981",
+                          <div className="detail-kpis">
+                            <div className="detail-kpi">
+                              <label>Escrowed</label>
+                              <strong>
+                                {selectedStream.totalAmount.toLocaleString()}{" "}
+                                {selectedStream.token}
+                              </strong>
+                            </div>
+                            <div className="detail-kpi">
+                              <label>Vested</label>
+                              <strong style={{ color: "var(--emerald)" }}>
+                                {vested.toLocaleString(undefined, {
+                                  minimumFractionDigits: 2,
+                                  maximumFractionDigits: 2,
+                                })}{" "}
+                                {selectedStream.token}
+                              </strong>
+                            </div>
+                            <div className="detail-kpi">
+                              <label>Claimed</label>
+                              <strong>
+                                {totalClaimed.toLocaleString()} {selectedStream.token}
+                              </strong>
+                            </div>
+                          </div>
+
+                          <VestingCurve
+                            streamId={selectedStream.id}
+                            startTime={selectedStream.startTime}
+                            cliffTime={selectedStream.cliffTime}
+                            endTime={selectedStream.endTime}
+                            nowSec={nowSec}
+                            cancelled={selectedStream.cancelled}
+                            cancelledAt={selectedStream.cancelledAt}
+                            totalAmount={selectedStream.totalAmount}
+                            vestedAmount={vestedFloor}
+                            token={selectedStream.token}
+                          />
+
+                          <div className="section-bar">
+                            <span>Recipients ({selectedStream.recipients.length})</span>
+                            <button
+                              type="button"
+                              className="btn btn-claim btn-xs"
+                              disabled={totalClaimable <= 0}
+                              onClick={() => handleClaimAll(selectedStream.id)}
+                            >
+                              Claim All ({totalClaimable.toLocaleString()} {selectedStream.token})
+                            </button>
+                          </div>
+
+                          <div className="recipient-table">
+                            {selectedStream.recipients.map((r, idx) => {
+                              const entitled = Math.floor((vestedFloor * r.bps) / 10000);
+                              const claimable = Math.max(0, entitled - r.claimed);
+
+                              return (
+                                <div className="recipient-row-card" key={`${r.address}-${idx}`}>
+                                  <div className="recipient-info">
+                                    <span
+                                      className="swatch"
+                                      style={{
+                                        backgroundColor:
+                                          SPLIT_COLORS[idx % SPLIT_COLORS.length],
+                                      }}
+                                      aria-hidden="true"
+                                    />
+                                    <span className="mono" style={{ fontSize: "0.8rem" }}>
+                                      {r.address}
+                                    </span>
+                                    <span className="share-badge">
+                                      {(r.bps / 100).toFixed(1)}%
+                                    </span>
+                                  </div>
+
+                                  <div className="recipient-actions">
+                                    <div className="claim-figures">
+                                      <strong>
+                                        {claimable.toLocaleString()} {selectedStream.token}
+                                      </strong>
+                                      <span>{r.claimed.toLocaleString()} claimed</span>
+                                    </div>
+                                    <button
+                                      type="button"
+                                      className="btn btn-claim btn-xs"
+                                      disabled={claimable <= 0}
+                                      onClick={() => handleClaim(selectedStream.id, r.address)}
+                                    >
+                                      Claim
+                                    </button>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+
+                          <div className="section-bar">
+                            <span>Activity</span>
+                          </div>
+                          <div className="event-list">
+                            {selectedStream.events.slice(0, 4).map((ev) => (
+                              <div className="event-item" key={ev.id}>
+                                <span>
+                                  <strong style={{ color: "var(--ink)" }}>{ev.label}</strong> —{" "}
+                                  {ev.detail}
+                                </span>
+                                <span className="mono" style={{ color: "var(--ink-muted)" }}>
+                                  #{ev.timestamp % 100000}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </>
+                      );
+                    })()}
+                  </div>
+                </section>
+              )}
+            </div>
+          </>
+        )}
+
+        {activeTab === "create" && (
+          <div className="create-wrap">
+            <div className="preset-row">
+              <button type="button" className="preset-btn" onClick={() => applyPreset("payroll")}>
+                <strong>Engineering Payroll</strong>
+                <span>15,000 USDC · 3 recipients</span>
+              </button>
+              <button type="button" className="preset-btn" onClick={() => applyPreset("grant")}>
+                <strong>SCF Milestone Grant</strong>
+                <span>30,000 XLM · 45s cliff</span>
+              </button>
+              <button type="button" className="preset-btn" onClick={() => applyPreset("bounty")}>
+                <strong>Hackathon Split</strong>
+                <span>4,000 USDC · 50/30/20</span>
+              </button>
+            </div>
+
+            <section className="sheet">
+              <div className="sheet-header">
+                <h2 className="sheet-title">Create Stream & Split</h2>
+              </div>
+              <div className="detail-body">
+                <form onSubmit={handleCreate}>
+                  <div className="field">
+                    <label htmlFor="stream-label">Stream label</label>
+                    <input
+                      id="stream-label"
+                      name="streamLabel"
+                      value={label}
+                      onChange={(e) => setLabel(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="row-2">
+                    <div className="field">
+                      <label htmlFor="stream-token">Asset</label>
+                      <select
+                        id="stream-token"
+                        name="asset"
+                        value={token}
+                        onChange={(e) => setToken(e.target.value)}
+                      >
+                        <option value="USDC">USDC (SAC)</option>
+                        <option value="XLM">XLM (Native)</option>
+                      </select>
+                    </div>
+                    <div className="field">
+                      <label htmlFor="stream-amount">Total amount</label>
+                      <input
+                        id="stream-amount"
+                        name="totalAmount"
+                        type="number"
+                        min="1"
+                        value={totalAmount}
+                        onChange={(e) => setTotalAmount(e.target.value)}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="row-2">
+                    <div className="field">
+                      <label htmlFor="stream-duration">Duration (sec)</label>
+                      <input
+                        id="stream-duration"
+                        name="durationSec"
+                        type="number"
+                        min="1"
+                        value={durationSec}
+                        onChange={(e) => setDurationSec(e.target.value)}
+                      />
+                    </div>
+                    <div className="field">
+                      <label htmlFor="stream-cliff">Cliff (sec)</label>
+                      <input
+                        id="stream-cliff"
+                        name="cliffSec"
+                        type="number"
+                        min="0"
+                        value={cliffSec}
+                        onChange={(e) => setCliffSec(e.target.value)}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="field">
+                    <label htmlFor="recipient-addr-0">
+                      <span>Recipients ({(bpsSum / 100).toFixed(1)}% / 100%)</span>
+                      <button type="button" className="btn-link" onClick={distributeEvenly}>
+                        Distribute evenly
+                      </button>
+                    </label>
+
+                    <SplitBar recipients={recipients} />
+
+                    <div className="recipient-list">
+                      {recipients.map((r, idx) => (
+                        <div className="recipient-input-row" key={idx}>
+                          <span
+                            className="swatch"
+                            style={{
+                              backgroundColor: SPLIT_COLORS[idx % SPLIT_COLORS.length],
+                            }}
+                            aria-hidden="true"
+                          />
+                          <input
+                            id={`recipient-addr-${idx}`}
+                            name={`recipientAddr${idx}`}
+                            aria-label={`Recipient ${idx + 1} address`}
+                            className="mono"
+                            value={r.address}
+                            onChange={(e) => {
+                              const next = [...recipients];
+                              next[idx] = { ...next[idx], address: e.target.value };
+                              setRecipients(next);
+                            }}
+                          />
+                          <div className="bps-input-wrap">
+                            <input
+                              id={`recipient-bps-${idx}`}
+                              name={`recipientBps${idx}`}
+                              aria-label={`Recipient ${idx + 1} basis points`}
+                              className="mono"
+                              type="number"
+                              min="1"
+                              max="10000"
+                              value={r.bps}
+                              onChange={(e) => {
+                                const next = [...recipients];
+                                next[idx] = { ...next[idx], bps: Number(e.target.value) };
+                                setRecipients(next);
                               }}
                             />
+                            <span className="bps-suffix">bps</span>
                           </div>
-
-                          <div className="stream-row-sub">
-                            <span className="mono">
-                              {vested.toLocaleString(undefined, {
-                                minimumFractionDigits: 1,
-                                maximumFractionDigits: 1,
-                              })}{" "}
-                              / {stream.totalAmount.toLocaleString()} {stream.token}
-                            </span>
-                            <span>{stream.recipients.length} recipients</span>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </section>
-
-                {selectedStream && (
-                  <section className="surface-card" aria-label="Selected stream inspector">
-                    <div className="surface-header">
-                      <h3 className="surface-title">Stream #{selectedStream.id} Inspector</h3>
-                      {selectedStream.cancellable &&
-                        !selectedStream.cancelled &&
-                        nowSec < selectedStream.endTime && (
                           <button
                             type="button"
-                            className="btn btn-danger btn-xs"
-                            onClick={() => handleCancel(selectedStream.id)}
+                            className="btn btn-danger btn-icon"
+                            onClick={() =>
+                              setRecipients(recipients.filter((_, i) => i !== idx))
+                            }
+                            disabled={recipients.length <= 1}
+                            aria-label={`Remove recipient ${idx + 1}`}
                           >
-                            Cancel & Refund
+                            <Trash2 size={14} aria-hidden="true" />
                           </button>
-                        )}
+                        </div>
+                      ))}
                     </div>
 
-                    <div className="inspector-body">
-                      {(() => {
-                        const vested = computeVestedExact(selectedStream, nowSec);
-                        const vestedFloor = Math.floor(vested);
-                        const totalClaimed = selectedStream.recipients.reduce(
-                          (a, r) => a + r.claimed,
-                          0
-                        );
-                        const totalClaimable = selectedStream.recipients.reduce((acc, r) => {
-                          const entitled = Math.floor((vestedFloor * r.bps) / 10000);
-                          return acc + Math.max(0, entitled - r.claimed);
-                        }, 0);
-                        const duration = Math.max(
-                          1,
-                          selectedStream.endTime - selectedStream.startTime
-                        );
-                        const remainingSec = Math.max(0, selectedStream.endTime - nowSec);
-                        const ratePerSec = selectedStream.totalAmount / duration;
-
-                        return (
-                          <>
-                            <div className="inspector-top">
-                              <div>
-                                <h3>{selectedStream.label}</h3>
-                                <div className="inspector-meta">
-                                  <span className="mono">{ratePerSec.toFixed(2)} {selectedStream.token}/s</span>
-                                  <span>
-                                    {selectedStream.cancelled
-                                      ? "Cancelled"
-                                      : remainingSec > 0
-                                        ? `${formatDuration(remainingSec)} remaining`
-                                        : "Fully vested"}
-                                  </span>
-                                  <span>
-                                    {selectedStream.cancellable ? "Cancellable" : "Irrevocable"}
-                                  </span>
-                                </div>
-                              </div>
-                            </div>
-
-                            <div className="inspector-kpis">
-                              <div className="inspector-kpi">
-                                <label>Escrowed</label>
-                                <strong>
-                                  {selectedStream.totalAmount.toLocaleString()} {selectedStream.token}
-                                </strong>
-                              </div>
-                              <div className="inspector-kpi">
-                                <label>Live Vested</label>
-                                <strong style={{ color: "#6EE7B7" }}>
-                                  {vested.toLocaleString(undefined, {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2,
-                                  })}{" "}
-                                  {selectedStream.token}
-                                </strong>
-                              </div>
-                              <div className="inspector-kpi">
-                                <label>Claimed</label>
-                                <strong>
-                                  {totalClaimed.toLocaleString()} {selectedStream.token}
-                                </strong>
-                              </div>
-                            </div>
-
-                            <VestingCurve
-                              streamId={selectedStream.id}
-                              startTime={selectedStream.startTime}
-                              cliffTime={selectedStream.cliffTime}
-                              endTime={selectedStream.endTime}
-                              nowSec={nowSec}
-                              cancelled={selectedStream.cancelled}
-                              cancelledAt={selectedStream.cancelledAt}
-                              totalAmount={selectedStream.totalAmount}
-                              vestedAmount={vestedFloor}
-                              token={selectedStream.token}
-                            />
-
-                            <div className="section-head-sm">
-                              <span>Recipient Splits ({selectedStream.recipients.length})</span>
-                              <button
-                                type="button"
-                                className="btn btn-claim btn-xs"
-                                disabled={totalClaimable <= 0}
-                                onClick={() => handleClaimAll(selectedStream.id)}
-                              >
-                                Claim All ({totalClaimable.toLocaleString()} {selectedStream.token})
-                              </button>
-                            </div>
-
-                            <div className="recipient-table">
-                              {selectedStream.recipients.map((r, idx) => {
-                                const entitled = Math.floor((vestedFloor * r.bps) / 10000);
-                                const claimable = Math.max(0, entitled - r.claimed);
-
-                                return (
-                                  <div className="recipient-row-card" key={`${r.address}-${idx}`}>
-                                    <div className="recipient-info">
-                                      <span
-                                        className="swatch"
-                                        style={{
-                                          backgroundColor:
-                                            SPLIT_COLORS[idx % SPLIT_COLORS.length],
-                                        }}
-                                        aria-hidden="true"
-                                      />
-                                      <span className="mono">{r.address}</span>
-                                      <span className="share-badge">
-                                        {(r.bps / 100).toFixed(1)}%
-                                      </span>
-                                    </div>
-
-                                    <div className="recipient-actions">
-                                      <div className="claim-figures">
-                                        <strong>
-                                          {claimable.toLocaleString()} {selectedStream.token}
-                                        </strong>
-                                        <span>{r.claimed.toLocaleString()} claimed</span>
-                                      </div>
-                                      <button
-                                        type="button"
-                                        className="btn btn-claim btn-xs"
-                                        disabled={claimable <= 0}
-                                        onClick={() => handleClaim(selectedStream.id, r.address)}
-                                      >
-                                        Claim
-                                      </button>
-                                    </div>
-                                  </div>
-                                );
-                              })}
-                            </div>
-
-                            <div className="section-head-sm">
-                              <span>Ledger Activity</span>
-                            </div>
-                            <div className="event-feed">
-                              {selectedStream.events.slice(0, 4).map((ev) => (
-                                <div className="event-row" key={ev.id}>
-                                  <span>
-                                    <strong style={{ color: "#F5F7FC" }}>{ev.label}</strong> —{" "}
-                                    {ev.detail}
-                                  </span>
-                                  <span className="mono" style={{ color: "#56627A" }}>
-                                    #{ev.timestamp % 100000}
-                                  </span>
-                                </div>
-                              ))}
-                            </div>
-                          </>
-                        );
-                      })()}
-                    </div>
-                  </section>
-                )}
-              </div>
-            </>
-          )}
-
-          {activeTab === "create" && (
-            <>
-              <div className="preset-row">
-                <button
-                  type="button"
-                  className="preset-btn"
-                  onClick={() => applyPreset("payroll")}
-                >
-                  <strong>Engineering Payroll</strong>
-                  <span>15,000 USDC · 3 recipients · No cliff</span>
-                </button>
-                <button
-                  type="button"
-                  className="preset-btn"
-                  onClick={() => applyPreset("grant")}
-                >
-                  <strong>SCF Milestone Grant</strong>
-                  <span>30,000 XLM · 45s cliff · Irrevocable</span>
-                </button>
-                <button
-                  type="button"
-                  className="preset-btn"
-                  onClick={() => applyPreset("bounty")}
-                >
-                  <strong>Hackathon Prize Split</strong>
-                  <span>4,000 USDC · 50/30/20 split</span>
-                </button>
-              </div>
-
-              <div className="studio-grid">
-                <section className="surface-card">
-                  <div className="surface-header">
-                    <h3 className="surface-title">Stream & Split Parameters</h3>
+                    <button
+                      type="button"
+                      className="btn btn-sm"
+                      onClick={() =>
+                        setRecipients([
+                          ...recipients,
+                          { address: `GRECIP${recipients.length + 1}...X9Z0`, bps: 0 },
+                        ])
+                      }
+                    >
+                      <Plus size={13} aria-hidden="true" />
+                      Add recipient
+                    </button>
                   </div>
-                  <div className="inspector-body">
-                    <form onSubmit={handleCreate}>
-                      <div className="field">
-                        <label htmlFor="stream-label">Stream label</label>
-                        <input
-                          id="stream-label"
-                          name="streamLabel"
-                          value={label}
-                          onChange={(e) => setLabel(e.target.value)}
-                          placeholder="e.g. Core Contributors Payroll"
-                        />
-                      </div>
 
-                      <div className="row-2">
-                        <div className="field">
-                          <label htmlFor="stream-token">Asset</label>
-                          <select
-                            id="stream-token"
-                            name="asset"
-                            value={token}
-                            onChange={(e) => setToken(e.target.value)}
-                          >
-                            <option value="USDC">USDC (SAC)</option>
-                            <option value="XLM">XLM (Native)</option>
-                          </select>
-                        </div>
-                        <div className="field">
-                          <label htmlFor="stream-amount">Total amount</label>
-                          <input
-                            id="stream-amount"
-                            name="totalAmount"
-                            type="number"
-                            min="1"
-                            value={totalAmount}
-                            onChange={(e) => setTotalAmount(e.target.value)}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="row-2">
-                        <div className="field">
-                          <label htmlFor="stream-duration">Duration (sec)</label>
-                          <input
-                            id="stream-duration"
-                            name="durationSec"
-                            type="number"
-                            min="1"
-                            value={durationSec}
-                            onChange={(e) => setDurationSec(e.target.value)}
-                          />
-                        </div>
-                        <div className="field">
-                          <label htmlFor="stream-cliff">Cliff (sec)</label>
-                          <input
-                            id="stream-cliff"
-                            name="cliffSec"
-                            type="number"
-                            min="0"
-                            value={cliffSec}
-                            onChange={(e) => setCliffSec(e.target.value)}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="field">
-                        <label htmlFor="recipient-addr-0">
-                          <span>Recipients ({(bpsSum / 100).toFixed(1)}% / 100%)</span>
-                          <button type="button" className="btn-link" onClick={distributeEvenly}>
-                            Distribute evenly
-                          </button>
-                        </label>
-
-                        <SplitBar recipients={recipients} />
-
-                        <div className="recipient-list">
-                          {recipients.map((r, idx) => (
-                            <div className="recipient-input-row" key={idx}>
-                              <span
-                                className="swatch"
-                                style={{
-                                  backgroundColor: SPLIT_COLORS[idx % SPLIT_COLORS.length],
-                                }}
-                                aria-hidden="true"
-                              />
-                              <input
-                                id={`recipient-addr-${idx}`}
-                                name={`recipientAddr${idx}`}
-                                aria-label={`Recipient ${idx + 1} address`}
-                                className="mono"
-                                placeholder="G... address"
-                                value={r.address}
-                                onChange={(e) => {
-                                  const next = [...recipients];
-                                  next[idx] = { ...next[idx], address: e.target.value };
-                                  setRecipients(next);
-                                }}
-                              />
-                              <div className="bps-input-wrap">
-                                <input
-                                  id={`recipient-bps-${idx}`}
-                                  name={`recipientBps${idx}`}
-                                  aria-label={`Recipient ${idx + 1} basis points`}
-                                  className="mono"
-                                  type="number"
-                                  min="1"
-                                  max="10000"
-                                  placeholder="bps"
-                                  value={r.bps}
-                                  onChange={(e) => {
-                                    const next = [...recipients];
-                                    next[idx] = { ...next[idx], bps: Number(e.target.value) };
-                                    setRecipients(next);
-                                  }}
-                                />
-                                <span className="bps-suffix">bps</span>
-                              </div>
-                              <button
-                                type="button"
-                                className="btn btn-danger btn-icon"
-                                onClick={() =>
-                                  setRecipients(recipients.filter((_, i) => i !== idx))
-                                }
-                                disabled={recipients.length <= 1}
-                                aria-label={`Remove recipient ${idx + 1}`}
-                              >
-                                <Trash2 size={14} aria-hidden="true" />
-                              </button>
-                            </div>
-                          ))}
-                        </div>
-
-                        <button
-                          type="button"
-                          className="btn btn-secondary btn-sm"
-                          onClick={() =>
-                            setRecipients([
-                              ...recipients,
-                              { address: `GRECIP${recipients.length + 1}...X9Z0`, bps: 0 },
-                            ])
-                          }
-                        >
-                          <Plus size={13} aria-hidden="true" />
-                          Add recipient
-                        </button>
-                      </div>
-
-                      <label className="checkbox-row" htmlFor="stream-cancellable">
-                        <input
-                          id="stream-cancellable"
-                          name="cancellable"
-                          type="checkbox"
-                          checked={cancellable}
-                          onChange={(e) => setCancellable(e.target.checked)}
-                        />
-                        Allow sender to cancel and refund unvested balance
-                      </label>
-
-                      {formError && (
-                        <div className="error-banner" role="alert">
-                          {formError}
-                        </div>
-                      )}
-
-                      <button type="submit" className="btn btn-primary" style={{ width: "100%" }}>
-                        Deploy Stream & Split
-                      </button>
-                    </form>
-                  </div>
-                </section>
-
-                <section className="surface-card">
-                  <div className="surface-header">
-                    <h3 className="surface-title">Schedule Preview</h3>
-                  </div>
-                  <div className="inspector-body">
-                    <VestingCurve
-                      streamId={999}
-                      startTime={0}
-                      cliffTime={Math.max(0, Number(cliffSec) || 0)}
-                      endTime={Math.max(1, Number(durationSec) || 120)}
-                      nowSec={Math.max(0, Number(cliffSec) || 0)}
-                      cancelled={false}
-                      cancelledAt={0}
-                      totalAmount={Math.max(0, Number(totalAmount) || 0)}
-                      vestedAmount={0}
-                      token={token}
+                  <label className="checkbox-row" htmlFor="stream-cancellable">
+                    <input
+                      id="stream-cancellable"
+                      name="cancellable"
+                      type="checkbox"
+                      checked={cancellable}
+                      onChange={(e) => setCancellable(e.target.checked)}
                     />
-                    <div className="inspector-kpis" style={{ marginBottom: 0, borderBottom: "none" }}>
-                      <div className="inspector-kpi">
-                        <label>Flow Rate</label>
-                        <strong>
-                          {(
-                            (Number(totalAmount) || 0) /
-                            Math.max(1, Number(durationSec) || 1)
-                          ).toFixed(2)}{" "}
-                          {token}/s
-                        </strong>
-                      </div>
-                      <div className="inspector-kpi">
-                        <label>Recipients</label>
-                        <strong>{recipients.length}</strong>
-                      </div>
-                      <div className="inspector-kpi">
-                        <label>Allocation</label>
-                        <strong style={{ color: bpsSum === 10000 ? "#6EE7B7" : "#FCA5A5" }}>
-                          {(bpsSum / 100).toFixed(1)}%
-                        </strong>
-                      </div>
-                    </div>
-                  </div>
-                </section>
-              </div>
-            </>
-          )}
+                    Allow sender to cancel and refund unvested balance
+                  </label>
 
-          {activeTab === "sdk" && (
-            <section className="surface-card">
-              <div className="surface-header">
-                <h3 className="surface-title">
-                  @sorostream/sdk — Stream #{selectedStream?.id ?? 1}
-                </h3>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-xs"
-                  onClick={() => {
-                    navigator.clipboard?.writeText(sdkSnippet);
-                    setCopiedSdk(true);
-                    setTimeout(() => setCopiedSdk(false), 1800);
-                  }}
-                >
-                  <Copy size={12} aria-hidden="true" />
-                  {copiedSdk ? "Copied" : "Copy snippet"}
-                </button>
-              </div>
-              <div className="inspector-body">
-                <pre className="code-block">
-                  <code>{sdkSnippet}</code>
-                </pre>
+                  {formError && (
+                    <div className="error-banner" role="alert">
+                      {formError}
+                    </div>
+                  )}
+
+                  <button type="submit" className="btn btn-primary" style={{ width: "100%" }}>
+                    Create Stream & Split
+                  </button>
+                </form>
               </div>
             </section>
-          )}
-        </main>
-      </div>
-    </div>
+          </div>
+        )}
+
+        {activeTab === "sdk" && (
+          <section className="sheet">
+            <div className="sheet-header">
+              <h2 className="sheet-title">@sorostream/sdk — Stream #{selectedStream?.id ?? 1}</h2>
+              <button
+                type="button"
+                className="btn btn-sm"
+                onClick={() => {
+                  navigator.clipboard?.writeText(sdkSnippet);
+                  setCopiedSdk(true);
+                  setTimeout(() => setCopiedSdk(false), 1500);
+                }}
+              >
+                {copiedSdk ? "Copied" : "Copy"}
+              </button>
+            </div>
+            <div className="detail-body">
+              <pre className="code-block">
+                <code>{sdkSnippet}</code>
+              </pre>
+            </div>
+          </section>
+        )}
+      </main>
+    </>
   );
 }
