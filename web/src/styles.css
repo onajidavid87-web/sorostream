@@ -172,7 +172,7 @@ select:focus-visible {
 .container {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 28px 24px 120px;
+  padding: 28px 24px 64px;
 }
 
 /* Inline Summary Strip */
@@ -761,27 +761,6 @@ select {
   border-radius: 7px;
   font-size: 0.8rem;
   margin-bottom: 14px;
-}
-
-/* Floating Liquid Glass WebGL Dock */
-.liquid-dock-shell {
-  position: fixed;
-  bottom: 22px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 40;
-}
-
-.liquid-dock-host {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.liquid-dock-host .glass-button-text {
-  color: var(--ink);
-  font-family: var(--font-sans);
-  font-weight: 600;
 }
 
 @media (max-width: 960px) {

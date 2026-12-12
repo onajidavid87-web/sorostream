@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { Pause, Play, Plus, RotateCcw, Trash2, Waves } from "lucide-react";
 import { SPLIT_COLORS, SplitBar } from "./components/SplitBar";
 import { VestingCurve } from "./components/VestingCurve";
-import { LiquidGlassDock } from "./components/LiquidGlass";
 
 interface Recipient {
   address: string;
@@ -1020,17 +1019,6 @@ ${target.recipients.map((r) => `    { address: "${r.address}", bps: ${r.bps} }`)
           </section>
         )}
       </main>
-
-      <div className="liquid-dock-shell" aria-label="Liquid Glass Navigation Dock">
-        <LiquidGlassDock
-          activeId={activeTab}
-          items={[
-            { id: "streams", label: "Streams", onClick: () => setActiveTab("streams") },
-            { id: "create", label: "+ Create", onClick: () => setActiveTab("create") },
-            { id: "sdk", label: "SDK", onClick: () => setActiveTab("sdk") },
-          ]}
-        />
-      </div>
     </>
   );
 }
