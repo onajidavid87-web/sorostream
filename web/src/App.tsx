@@ -453,37 +453,6 @@ ${target.recipients.map((r) => `    { address: "${r.address}", bps: ${r.bps} }`)
           </div>
 
           <div className="nav-right">
-            <div className="clock-group" role="group" aria-label="Ledger time simulator">
-              <span className="clock-offset">
-                <span className={paused ? "dot-paused" : "dot-live"} aria-hidden="true" />
-                {simOffsetSec >= 0 ? `+${simOffsetSec}s` : `${simOffsetSec}s`}
-              </span>
-              <button
-                type="button"
-                className="btn btn-xs"
-                onClick={() => setPaused((p) => !p)}
-                aria-label={paused ? "Resume clock" : "Pause clock"}
-              >
-                {paused ? <Play size={11} aria-hidden="true" /> : <Pause size={11} aria-hidden="true" />}
-              </button>
-              <button type="button" className="btn btn-xs" onClick={() => handleTimeJump(30)}>
-                +30s
-              </button>
-              <button type="button" className="btn btn-xs" onClick={() => handleTimeJump(120)}>
-                +2m
-              </button>
-              {simOffsetSec !== 0 && (
-                <button
-                  type="button"
-                  className="btn btn-xs"
-                  onClick={handleResetClock}
-                  aria-label="Reset clock"
-                >
-                  <RotateCcw size={11} aria-hidden="true" />
-                </button>
-              )}
-            </div>
-
             <div className="network-switch" role="group" aria-label="Stellar network">
               <button
                 type="button"
@@ -507,7 +476,7 @@ ${target.recipients.map((r) => `    { address: "${r.address}", bps: ${r.bps} }`)
 
             <button
               type="button"
-              className="btn btn-sm mono"
+              className="btn btn-sm mono wallet-btn"
               onClick={() => setWalletConnected((w) => !w)}
             >
               {walletConnected ? "GCAESAR...7X2K" : "Connect Wallet"}
@@ -544,14 +513,47 @@ ${target.recipients.map((r) => `    { address: "${r.address}", bps: ${r.bps} }`)
                 </div>
               </div>
 
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => setActiveTab("create")}
-              >
-                <Plus size={14} aria-hidden="true" />
-                New Stream
-              </button>
+              <div className="summary-actions">
+                <div className="clock-group" role="group" aria-label="Ledger time simulator">
+                  <span className="clock-offset">
+                    <span className={paused ? "dot-paused" : "dot-live"} aria-hidden="true" />
+                    {simOffsetSec >= 0 ? `+${simOffsetSec}s` : `${simOffsetSec}s`}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn btn-xs"
+                    onClick={() => setPaused((p) => !p)}
+                    aria-label={paused ? "Resume clock" : "Pause clock"}
+                  >
+                    {paused ? <Play size={11} aria-hidden="true" /> : <Pause size={11} aria-hidden="true" />}
+                  </button>
+                  <button type="button" className="btn btn-xs" onClick={() => handleTimeJump(30)}>
+                    +30s
+                  </button>
+                  <button type="button" className="btn btn-xs" onClick={() => handleTimeJump(120)}>
+                    +2m
+                  </button>
+                  {simOffsetSec !== 0 && (
+                    <button
+                      type="button"
+                      className="btn btn-xs"
+                      onClick={handleResetClock}
+                      aria-label="Reset clock"
+                    >
+                      <RotateCcw size={11} aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => setActiveTab("create")}
+                >
+                  <Plus size={14} aria-hidden="true" />
+                  New Stream
+                </button>
+              </div>
             </div>
 
             <div className="workspace">

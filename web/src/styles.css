@@ -130,8 +130,13 @@ select:focus-visible {
 .nav-right {
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.wallet-btn {
+  height: 32px;
+  padding: 0 12px;
 }
 
 .clock-group {
@@ -179,12 +184,19 @@ select:focus-visible {
 .summary-strip {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 20px;
   padding-bottom: 22px;
   margin-bottom: 24px;
   border-bottom: 1px solid var(--border);
+}
+
+.summary-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .summary-stats {
@@ -573,6 +585,7 @@ select {
 .network-switch {
   display: inline-flex;
   align-items: center;
+  height: 32px;
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 7px;
