@@ -256,11 +256,11 @@ export default function App() {
       <header className="topbar">
         <div className="brand">
           <div className="brand-mark" aria-hidden="true">
-            <Waves size={20} strokeWidth={2.2} />
+            <Waves size={18} strokeWidth={2.4} />
           </div>
           <div>
             <h1>SoroStream</h1>
-            <p>Programmable token streaming, cliff vesting & revenue splits on Soroban</p>
+            <p>Programmable token streaming & revenue splits on Soroban</p>
           </div>
         </div>
 
@@ -278,7 +278,7 @@ export default function App() {
             onClick={() => setPaused((p) => !p)}
             aria-label={paused ? "Resume simulation clock" : "Pause simulation clock"}
           >
-            {paused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
+            {paused ? <Play size={13} aria-hidden="true" /> : <Pause size={13} aria-hidden="true" />}
             {paused ? "Resume" : "Pause"}
           </button>
 
@@ -287,7 +287,7 @@ export default function App() {
             className="btn btn-secondary btn-sm"
             onClick={() => handleTimeJump(30)}
           >
-            <FastForward size={14} aria-hidden="true" />
+            <FastForward size={13} aria-hidden="true" />
             +30s
           </button>
 
@@ -306,12 +306,14 @@ export default function App() {
               onClick={handleResetClock}
               aria-label="Reset simulation time"
             >
-              <RotateCcw size={14} aria-hidden="true" />
+              <RotateCcw size={13} aria-hidden="true" />
               Reset
             </button>
           )}
 
           <select
+            id="network-select"
+            name="network"
             aria-label="Stellar network"
             className="select-compact"
             value={network}
@@ -323,20 +325,20 @@ export default function App() {
         </div>
       </header>
 
-      <section className="telemetry-grid" aria-label="Treasury telemetry">
-        <div className="telemetry-card">
-          <div className="telemetry-head">
+      <section className="telemetry-strip" aria-label="Treasury telemetry">
+        <div className="telemetry-cell">
+          <div className="telemetry-label">
             <span>Committed Escrow</span>
-            <ShieldCheck size={16} color="#F59E0B" aria-hidden="true" />
+            <ShieldCheck size={15} color="#F59E0B" aria-hidden="true" />
           </div>
           <div className="telemetry-value">{telemetry.escrowed.toLocaleString()}</div>
           <div className="telemetry-sub">Locked across {streams.length} contracts</div>
         </div>
 
-        <div className="telemetry-card">
-          <div className="telemetry-head">
+        <div className="telemetry-cell">
+          <div className="telemetry-label">
             <span>Live Vested</span>
-            <Activity size={16} color="#10B981" aria-hidden="true" />
+            <Activity size={15} color="#10B981" aria-hidden="true" />
           </div>
           <div className="telemetry-value" style={{ color: "#6EE7B7" }}>
             {telemetry.vested.toLocaleString()}
@@ -344,10 +346,10 @@ export default function App() {
           <div className="telemetry-sub">Accruing per second</div>
         </div>
 
-        <div className="telemetry-card">
-          <div className="telemetry-head">
+        <div className="telemetry-cell">
+          <div className="telemetry-label">
             <span>Claimed to Date</span>
-            <Coins size={16} color="#8B5CF6" aria-hidden="true" />
+            <Coins size={15} color="#8B5CF6" aria-hidden="true" />
           </div>
           <div className="telemetry-value">{telemetry.claimed.toLocaleString()}</div>
           <div className="telemetry-sub">
@@ -355,13 +357,15 @@ export default function App() {
           </div>
         </div>
 
-        <div className="telemetry-card">
-          <div className="telemetry-head">
+        <div className="telemetry-cell">
+          <div className="telemetry-label">
             <span>Active Streams</span>
-            <Layers size={16} color="#94A3B8" aria-hidden="true" />
+            <Layers size={15} color="#8F9BB3" aria-hidden="true" />
           </div>
           <div className="telemetry-value">{telemetry.activeCount}</div>
-          <div className="telemetry-sub">{network === "testnet" ? "Soroban Testnet" : "Soroban Mainnet"}</div>
+          <div className="telemetry-sub">
+            {network === "testnet" ? "Soroban Testnet" : "Soroban Mainnet"}
+          </div>
         </div>
       </section>
 
@@ -369,7 +373,7 @@ export default function App() {
         <aside className="panel">
           <div className="panel-header">
             <h2 className="panel-title">
-              <Plus size={17} color="#F59E0B" aria-hidden="true" />
+              <Plus size={16} color="#F59E0B" aria-hidden="true" />
               New Stream & Split
             </h2>
           </div>
@@ -379,6 +383,7 @@ export default function App() {
               <label htmlFor="stream-label">Stream label</label>
               <input
                 id="stream-label"
+                name="streamLabel"
                 value={label}
                 onChange={(e) => setLabel(e.target.value)}
                 placeholder="e.g. Core Contributors Payroll"
@@ -390,6 +395,7 @@ export default function App() {
                 <label htmlFor="stream-token">Asset</label>
                 <select
                   id="stream-token"
+                  name="asset"
                   value={token}
                   onChange={(e) => setToken(e.target.value)}
                 >
@@ -401,6 +407,7 @@ export default function App() {
                 <label htmlFor="stream-amount">Total amount</label>
                 <input
                   id="stream-amount"
+                  name="totalAmount"
                   type="number"
                   min="1"
                   value={totalAmount}
@@ -414,6 +421,7 @@ export default function App() {
                 <label htmlFor="stream-duration">Duration (sec)</label>
                 <input
                   id="stream-duration"
+                  name="durationSec"
                   type="number"
                   min="1"
                   value={durationSec}
@@ -424,6 +432,7 @@ export default function App() {
                 <label htmlFor="stream-cliff">Cliff (sec)</label>
                 <input
                   id="stream-cliff"
+                  name="cliffSec"
                   type="number"
                   min="0"
                   value={cliffSec}
@@ -451,6 +460,8 @@ export default function App() {
                       aria-hidden="true"
                     />
                     <input
+                      id={`recipient-addr-${idx}`}
+                      name={`recipientAddr${idx}`}
                       aria-label={`Recipient ${idx + 1} address`}
                       className="mono"
                       placeholder="G... address"
@@ -461,20 +472,25 @@ export default function App() {
                         setRecipients(next);
                       }}
                     />
-                    <input
-                      aria-label={`Recipient ${idx + 1} basis points`}
-                      className="mono"
-                      type="number"
-                      min="1"
-                      max="10000"
-                      placeholder="bps"
-                      value={r.bps}
-                      onChange={(e) => {
-                        const next = [...recipients];
-                        next[idx] = { ...next[idx], bps: Number(e.target.value) };
-                        setRecipients(next);
-                      }}
-                    />
+                    <div className="bps-input-wrap">
+                      <input
+                        id={`recipient-bps-${idx}`}
+                        name={`recipientBps${idx}`}
+                        aria-label={`Recipient ${idx + 1} basis points`}
+                        className="mono"
+                        type="number"
+                        min="1"
+                        max="10000"
+                        placeholder="bps"
+                        value={r.bps}
+                        onChange={(e) => {
+                          const next = [...recipients];
+                          next[idx] = { ...next[idx], bps: Number(e.target.value) };
+                          setRecipients(next);
+                        }}
+                      />
+                      <span className="bps-suffix">bps</span>
+                    </div>
                     <button
                       type="button"
                       className="btn btn-danger btn-icon"
@@ -498,13 +514,15 @@ export default function App() {
                   ])
                 }
               >
-                <Plus size={14} aria-hidden="true" />
+                <Plus size={13} aria-hidden="true" />
                 Add recipient
               </button>
             </div>
 
-            <label className="checkbox-row" style={{ marginTop: 14 }}>
+            <label className="checkbox-row" htmlFor="stream-cancellable">
               <input
+                id="stream-cancellable"
+                name="cancellable"
                 type="checkbox"
                 checked={cancellable}
                 onChange={(e) => setCancellable(e.target.checked)}
@@ -527,7 +545,7 @@ export default function App() {
         <main className="panel">
           <div className="panel-header">
             <h2 className="panel-title">
-              <Activity size={17} color="#10B981" aria-hidden="true" />
+              <Activity size={16} color="#10B981" aria-hidden="true" />
               Streams & Splits ({filteredStreams.length})
             </h2>
 
@@ -564,7 +582,9 @@ export default function App() {
                 const vested = computeVested(stream, nowSec);
                 const totalClaimed = stream.recipients.reduce((a, r) => a + r.claimed, 0);
                 const status = getStreamStatus(stream, nowSec);
+                const duration = Math.max(1, stream.endTime - stream.startTime);
                 const remainingSec = Math.max(0, stream.endTime - nowSec);
+                const ratePerSec = stream.totalAmount / duration;
 
                 return (
                   <article className="stream-card" key={stream.id}>
@@ -582,7 +602,7 @@ export default function App() {
                         </div>
                         <div className="stream-meta">
                           <span>Stream #{stream.id}</span>
-                          <span>Duration {formatDuration(stream.endTime - stream.startTime)}</span>
+                          <span>{ratePerSec.toFixed(1)} {stream.token}/sec</span>
                           <span>
                             {stream.cancelled
                               ? "Halted"
@@ -604,20 +624,20 @@ export default function App() {
                       )}
                     </div>
 
-                    <div className="stream-metrics">
-                      <div className="metric-cell">
+                    <div className="stream-stats-row">
+                      <div className="stat-item">
                         <label>Escrowed</label>
                         <strong>
                           {stream.totalAmount.toLocaleString()} {stream.token}
                         </strong>
                       </div>
-                      <div className="metric-cell">
+                      <div className="stat-item">
                         <label>Vested</label>
                         <strong style={{ color: "#6EE7B7" }}>
                           {vested.toLocaleString()} {stream.token}
                         </strong>
                       </div>
-                      <div className="metric-cell">
+                      <div className="stat-item">
                         <label>Claimed</label>
                         <strong>
                           {totalClaimed.toLocaleString()} {stream.token}
@@ -626,6 +646,7 @@ export default function App() {
                     </div>
 
                     <VestingCurve
+                      streamId={stream.id}
                       startTime={stream.startTime}
                       cliffTime={stream.cliffTime}
                       endTime={stream.endTime}
@@ -665,7 +686,7 @@ export default function App() {
                               </div>
                               <button
                                 type="button"
-                                className="btn btn-accent btn-sm"
+                                className="btn btn-claim btn-sm"
                                 disabled={claimable <= 0}
                                 onClick={() => handleClaim(stream.id, r.address)}
                               >
