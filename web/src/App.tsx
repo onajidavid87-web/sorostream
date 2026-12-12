@@ -508,43 +508,12 @@ ${target.recipients.map((r) => `    { address: "${r.address}", bps: ${r.bps} }`)
                   <strong>{telemetry.claimed.toLocaleString()}</strong>
                 </div>
                 <div className="summary-stat">
-                  <label>Flow Rate</label>
-                  <strong>+{telemetry.flowPerSec.toFixed(1)}/s</strong>
+                  <label>Flow rate per second</label>
+                  <strong>+{telemetry.flowPerSec.toFixed(1)}</strong>
                 </div>
               </div>
 
               <div className="summary-actions">
-                <div className="clock-group" role="group" aria-label="Ledger time simulator">
-                  <span className="clock-offset">
-                    <span className={paused ? "dot-paused" : "dot-live"} aria-hidden="true" />
-                    {simOffsetSec >= 0 ? `+${simOffsetSec}s` : `${simOffsetSec}s`}
-                  </span>
-                  <button
-                    type="button"
-                    className="btn btn-xs"
-                    onClick={() => setPaused((p) => !p)}
-                    aria-label={paused ? "Resume clock" : "Pause clock"}
-                  >
-                    {paused ? <Play size={11} aria-hidden="true" /> : <Pause size={11} aria-hidden="true" />}
-                  </button>
-                  <button type="button" className="btn btn-xs" onClick={() => handleTimeJump(30)}>
-                    +30s
-                  </button>
-                  <button type="button" className="btn btn-xs" onClick={() => handleTimeJump(120)}>
-                    +2m
-                  </button>
-                  {simOffsetSec !== 0 && (
-                    <button
-                      type="button"
-                      className="btn btn-xs"
-                      onClick={handleResetClock}
-                      aria-label="Reset clock"
-                    >
-                      <RotateCcw size={11} aria-hidden="true" />
-                    </button>
-                  )}
-                </div>
-
                 <button
                   type="button"
                   className="btn btn-primary"
@@ -557,6 +526,7 @@ ${target.recipients.map((r) => `    { address: "${r.address}", bps: ${r.bps} }`)
             </div>
 
             <div className="workspace">
+            <div className="workspace-col">
               <section className="sheet" aria-label="Streams list">
                 <div className="sheet-header">
                   <h2 className="sheet-title">Streams ({filteredStreams.length})</h2>
@@ -635,10 +605,47 @@ ${target.recipients.map((r) => `    { address: "${r.address}", bps: ${r.bps} }`)
                 </div>
               </section>
 
+              <section className="sheet" aria-label="Ledger time simulation">
+                <div className="sheet-header">
+                  <h2 className="sheet-title">Time simulation</h2>
+                  <span className="mono sim-offset">
+                    <span className={paused ? "dot-paused" : "dot-live"} aria-hidden="true" />
+                    {simOffsetSec >= 0 ? `+${simOffsetSec}s` : `${simOffsetSec}s`}
+                  </span>
+                </div>
+                <div className="sim-body">
+                  <p className="sim-note">
+                    Move the ledger clock forward to preview cliffs, vesting, and claims.
+                  </p>
+                  <div className="sim-controls">
+                    <button type="button" className="btn btn-sm" onClick={() => setPaused((p) => !p)}>
+                      {paused ? <Play size={13} aria-hidden="true" /> : <Pause size={13} aria-hidden="true" />}
+                      {paused ? "Resume" : "Pause"}
+                    </button>
+                    <button type="button" className="btn btn-sm" onClick={() => handleTimeJump(30)}>
+                      +30s
+                    </button>
+                    <button type="button" className="btn btn-sm" onClick={() => handleTimeJump(120)}>
+                      +2m
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-sm"
+                      disabled={simOffsetSec === 0}
+                      onClick={handleResetClock}
+                    >
+                      <RotateCcw size={13} aria-hidden="true" />
+                      Reset
+                    </button>
+                  </div>
+                </div>
+              </section>
+            </div>
+
               {selectedStream && (
                 <section className="sheet" aria-label="Stream detail">
                   <div className="sheet-header">
-                    <h2 className="sheet-title">Stream #{selectedStream.id}</h2>
+                    <h2 className="sheet-title">Stream details</h2>
                     {selectedStream.cancellable &&
                       !selectedStream.cancelled &&
                       nowSec < selectedStream.endTime && (

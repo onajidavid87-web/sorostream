@@ -213,10 +213,11 @@ select:focus-visible {
 }
 
 .summary-stat strong {
-  font-family: var(--font-mono);
-  font-size: 1.35rem;
-  font-weight: 600;
-  letter-spacing: -0.025em;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.6rem;
+  font-weight: 650;
+  letter-spacing: -0.03em;
 }
 
 /* Master-Detail Workspace */
@@ -586,7 +587,7 @@ select {
   display: inline-flex;
   align-items: center;
   height: 32px;
-  background: var(--bg);
+  background: var(--subtle);
   border: 1px solid var(--border);
   border-radius: 7px;
   padding: 2px;
@@ -615,7 +616,7 @@ select {
   background: var(--surface);
   color: var(--ink);
   font-weight: 600;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 0 0 1px var(--border-strong), 0 1px 2px rgba(15, 23, 42, 0.08);
 }
 
 .net-dot {
@@ -841,4 +842,34 @@ select {
   .detail-kpis {
     grid-template-columns: 1fr;
   }
+}
+
+.workspace-col {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.sim-body {
+  padding: 16px 18px 18px;
+}
+
+.sim-note {
+  margin: 0 0 12px;
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+}
+
+.sim-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sim-offset {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  color: var(--ink-secondary);
 }
