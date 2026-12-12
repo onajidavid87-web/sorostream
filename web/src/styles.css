@@ -1,23 +1,23 @@
 :root {
-  color-scheme: light;
-  --bg: #f8f9fb;
-  --surface: #ffffff;
-  --subtle: #f1f5f9;
-  --border: #e2e8f0;
-  --border-strong: #cbd5e1;
-  --ink: #0f172a;
-  --ink-secondary: #475569;
+  color-scheme: dark;
+  --bg: #070b14;
+  --glass-bg: rgba(16, 22, 38, 0.54);
+  --glass-elevated: rgba(25, 34, 58, 0.62);
+  --glass-border: rgba(255, 255, 255, 0.13);
+  --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  --ink: #f8fafc;
+  --ink-secondary: #cbd5e1;
   --ink-muted: #94a3b8;
-  --emerald: #059669;
-  --emerald-bg: #ecfdf5;
-  --emerald-border: #a7f3d0;
-  --amber: #b45309;
-  --amber-bg: #fffbeb;
-  --violet: #6d28d9;
-  --violet-bg: #f5f3ff;
-  --red: #dc2626;
-  --red-bg: #fef2f2;
-  --red-border: #fecaca;
+  --emerald: #34d399;
+  --emerald-bg: rgba(16, 185, 129, 0.18);
+  --emerald-border: rgba(52, 211, 153, 0.35);
+  --amber: #fbbf24;
+  --amber-bg: rgba(245, 158, 11, 0.18);
+  --violet: #a78bfa;
+  --violet-bg: rgba(139, 92, 246, 0.2);
+  --red: #f87171;
+  --red-bg: rgba(239, 68, 68, 0.18);
+  --red-border: rgba(248, 113, 113, 0.35);
 
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -30,8 +30,15 @@
 body {
   margin: 0;
   font-family: var(--font-sans);
-  background: var(--bg);
+  background:
+    radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.26), transparent 42%),
+    radial-gradient(circle at 85% 20%, rgba(139, 92, 246, 0.28), transparent 44%),
+    radial-gradient(circle at 50% 80%, rgba(16, 185, 129, 0.18), transparent 48%),
+    radial-gradient(circle at 75% 70%, rgba(245, 158, 11, 0.16), transparent 40%),
+    var(--bg);
+  background-attachment: fixed;
   color: var(--ink);
+  min-height: 100vh;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
@@ -42,13 +49,6 @@ select {
   font-family: inherit;
 }
 
-button:focus-visible,
-input:focus-visible,
-select:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
-}
-
 .mono {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -56,8 +56,10 @@ select:focus-visible {
 
 /* Top Navigation */
 .nav {
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  background: rgba(10, 15, 28, 0.45);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border-bottom: 1px solid var(--glass-border);
   position: sticky;
   top: 0;
   z-index: 20;
@@ -67,7 +69,7 @@ select:focus-visible {
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 24px;
-  height: 58px;
+  height: 60px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -77,7 +79,7 @@ select:focus-visible {
 .nav-left {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 20px;
 }
 
 .brand {
@@ -85,15 +87,16 @@ select:focus-visible {
   align-items: center;
   gap: 9px;
   font-weight: 700;
-  font-size: 0.98rem;
+  font-size: 1rem;
   letter-spacing: -0.02em;
 }
 
 .brand-dot {
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
-  background: var(--ink);
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.08));
+  border: 1px solid rgba(255, 255, 255, 0.25);
   color: #ffffff;
   display: grid;
   place-items: center;
@@ -107,24 +110,19 @@ select:focus-visible {
 
 .nav-tab {
   background: transparent;
-  border: none;
+  border: 1px solid transparent;
   padding: 6px 12px;
-  border-radius: 6px;
+  border-radius: 999px;
   font-size: 0.84rem;
   font-weight: 500;
   color: var(--ink-secondary);
   cursor: pointer;
 }
 
-.nav-tab:hover {
-  color: var(--ink);
-  background: var(--subtle);
-}
-
 .nav-tab.active {
-  color: var(--ink);
-  background: var(--subtle);
-  font-weight: 600;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.2);
 }
 
 .nav-right {
@@ -138,15 +136,15 @@ select:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 3px 4px 3px 9px;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: var(--bg);
+  padding: 3px 5px 3px 10px;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
 }
 
 .clock-offset {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   color: var(--ink-secondary);
   padding-right: 4px;
   display: inline-flex;
@@ -159,6 +157,7 @@ select:focus-visible {
   height: 6px;
   border-radius: 999px;
   background: var(--emerald);
+  box-shadow: 0 0 8px var(--emerald);
 }
 
 .dot-paused {
@@ -172,19 +171,24 @@ select:focus-visible {
 .container {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 28px 24px 64px;
+  padding: 28px 24px 120px;
 }
 
-/* Inline Summary Strip (no boxy KPI grid) */
+/* Inline Summary Strip */
 .summary-strip {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 20px;
-  padding-bottom: 22px;
+  padding: 18px 22px;
   margin-bottom: 24px;
-  border-bottom: 1px solid var(--border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-specular), 0 18px 40px rgba(0, 0, 0, 0.28);
+  border-radius: 20px;
 }
 
 .summary-stats {
@@ -196,13 +200,13 @@ select:focus-visible {
 .summary-stat label {
   display: block;
   font-size: 0.76rem;
-  color: var(--ink-secondary);
+  color: var(--ink-muted);
   margin-bottom: 2px;
 }
 
 .summary-stat strong {
   font-family: var(--font-mono);
-  font-size: 1.35rem;
+  font-size: 1.38rem;
   font-weight: 600;
   letter-spacing: -0.025em;
 }
@@ -211,14 +215,17 @@ select:focus-visible {
 .workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
-  gap: 24px;
+  gap: 22px;
   align-items: start;
 }
 
 .sheet {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(26px) saturate(165%);
+  -webkit-backdrop-filter: blur(26px) saturate(165%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-specular), 0 20px 44px rgba(0, 0, 0, 0.3);
+  border-radius: 20px;
   overflow: hidden;
 }
 
@@ -227,13 +234,13 @@ select:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 14px 18px;
-  border-bottom: 1px solid var(--border);
+  padding: 15px 20px;
+  border-bottom: 1px solid var(--glass-border);
 }
 
 .sheet-title {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   font-weight: 600;
 }
 
@@ -243,13 +250,14 @@ select:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 14px 18px;
+  padding: 15px 20px;
   border: none;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
   background: transparent;
   text-align: left;
   cursor: pointer;
   color: inherit;
+  transition: background-color 150ms ease;
 }
 
 .stream-row:last-child {
@@ -257,12 +265,12 @@ select:focus-visible {
 }
 
 .stream-row:hover {
-  background: var(--bg);
+  background: rgba(255, 255, 255, 0.05);
 }
 
 .stream-row.selected {
-  background: var(--subtle);
-  box-shadow: inset 3px 0 0 var(--ink);
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 3px 0 0 #ffffff;
 }
 
 .stream-row-top {
@@ -273,7 +281,7 @@ select:focus-visible {
 }
 
 .stream-name {
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   font-weight: 600;
 }
 
@@ -286,7 +294,7 @@ select:focus-visible {
 
 .progress-track {
   height: 4px;
-  background: var(--border);
+  background: rgba(255, 255, 255, 0.1);
   border-radius: 999px;
   overflow: hidden;
 }
@@ -301,7 +309,7 @@ select:focus-visible {
 .pill {
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
+  padding: 2px 9px;
   border-radius: 999px;
   font-size: 0.72rem;
   font-weight: 600;
@@ -342,9 +350,8 @@ select:focus-visible {
 
 .detail-head h2 {
   margin: 0;
-  font-size: 1.1rem;
+  font-size: 1.12rem;
   font-weight: 650;
-  letter-spacing: -0.015em;
 }
 
 .detail-meta {
@@ -353,7 +360,7 @@ select:focus-visible {
   gap: 12px;
   margin-top: 3px;
   font-size: 0.78rem;
-  color: var(--ink-secondary);
+  color: var(--ink-muted);
 }
 
 .detail-kpis {
@@ -361,15 +368,15 @@ select:focus-visible {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   padding: 14px 0;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   margin-bottom: 18px;
 }
 
 .detail-kpi label {
   display: block;
   font-size: 0.73rem;
-  color: var(--ink-secondary);
+  color: var(--ink-muted);
   margin-bottom: 2px;
 }
 
@@ -392,9 +399,9 @@ select:focus-visible {
 }
 
 .curve-svg-wrap {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  background: rgba(7, 11, 20, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 12px;
   padding: 8px 10px 5px;
 }
 
@@ -419,10 +426,11 @@ select:focus-visible {
 }
 
 .recipient-table {
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
   overflow: hidden;
   margin-bottom: 18px;
+  background: rgba(7, 11, 20, 0.35);
 }
 
 .recipient-row-card {
@@ -431,8 +439,7 @@ select:focus-visible {
   justify-content: space-between;
   gap: 12px;
   padding: 10px 12px;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .recipient-row-card:last-child {
@@ -452,9 +459,9 @@ select:focus-visible {
 }
 
 .share-badge {
-  background: var(--subtle);
-  border-radius: 5px;
-  padding: 2px 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  padding: 2px 7px;
   font-family: var(--font-mono);
   font-size: 0.73rem;
   color: var(--ink-secondary);
@@ -491,9 +498,9 @@ select:focus-visible {
   font-size: 0.76rem;
   color: var(--ink-secondary);
   padding: 7px 10px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 6px;
+  background: rgba(7, 11, 20, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
 }
 
 /* Create Stream Page */
@@ -510,16 +517,17 @@ select:focus-visible {
 }
 
 .preset-btn {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 10px 12px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  padding: 11px 13px;
   text-align: left;
   cursor: pointer;
 }
 
 .preset-btn:hover {
-  border-color: var(--ink);
+  border-color: rgba(255, 255, 255, 0.3);
 }
 
 .preset-btn strong {
@@ -530,7 +538,7 @@ select:focus-visible {
 
 .preset-btn span {
   font-size: 0.73rem;
-  color: var(--ink-secondary);
+  color: var(--ink-muted);
 }
 
 .field {
@@ -556,18 +564,19 @@ select:focus-visible {
 input,
 select {
   width: 100%;
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
+  background: rgba(7, 11, 20, 0.55);
+  border: 1px solid var(--glass-border);
   color: var(--ink);
-  border-radius: 7px;
+  border-radius: 10px;
   padding: 8px 11px;
   font-size: 0.85rem;
 }
 
 .select-compact {
   width: auto;
-  padding: 5px 9px;
+  padding: 5px 10px;
   font-size: 0.79rem;
+  border-radius: 999px;
 }
 
 .split-bar-wrap {
@@ -579,7 +588,7 @@ select {
   height: 6px;
   border-radius: 999px;
   overflow: hidden;
-  background: var(--subtle);
+  background: rgba(255, 255, 255, 0.08);
   gap: 2px;
 }
 
@@ -632,7 +641,7 @@ select {
 .checkbox-row input[type="checkbox"] {
   width: 15px;
   height: 15px;
-  accent-color: var(--ink);
+  accent-color: #ffffff;
 }
 
 /* Buttons */
@@ -641,18 +650,18 @@ select {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  border-radius: 7px;
-  border: 1px solid var(--border-strong);
-  background: var(--surface);
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.09);
   color: var(--ink);
-  padding: 8px 14px;
+  padding: 8px 15px;
   font-size: 0.82rem;
   font-weight: 500;
   cursor: pointer;
 }
 
 .btn:hover:not(:disabled) {
-  background: var(--subtle);
+  background: rgba(255, 255, 255, 0.16);
 }
 
 .btn:disabled {
@@ -661,13 +670,14 @@ select {
 }
 
 .btn-primary {
-  background: var(--ink);
-  color: #ffffff;
-  border-color: var(--ink);
+  background: rgba(255, 255, 255, 0.9);
+  color: #070b14;
+  border-color: #ffffff;
+  font-weight: 600;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #1e293b;
+  background: #ffffff;
 }
 
 .btn-claim {
@@ -677,7 +687,7 @@ select {
 }
 
 .btn-danger {
-  background: var(--surface);
+  background: transparent;
   color: var(--red);
   border-color: var(--red-border);
 }
@@ -687,12 +697,12 @@ select {
 }
 
 .btn-sm {
-  padding: 5px 10px;
+  padding: 5px 11px;
   font-size: 0.77rem;
 }
 
 .btn-xs {
-  padding: 3px 8px;
+  padding: 3px 9px;
   font-size: 0.74rem;
 }
 
@@ -716,9 +726,9 @@ select {
 /* Filter Tabs */
 .filter-tabs {
   display: inline-flex;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 7px;
+  background: rgba(7, 11, 20, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
   padding: 2px;
   gap: 2px;
 }
@@ -726,27 +736,26 @@ select {
 .filter-tab {
   background: transparent;
   border: none;
-  color: var(--ink-secondary);
-  padding: 4px 9px;
-  border-radius: 5px;
+  color: var(--ink-muted);
+  padding: 4px 10px;
+  border-radius: 999px;
   font-size: 0.74rem;
   font-weight: 500;
   cursor: pointer;
 }
 
 .filter-tab.active {
-  background: var(--surface);
-  color: var(--ink);
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
   font-weight: 600;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
 .code-block {
   margin: 0;
   padding: 16px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  background: rgba(7, 11, 20, 0.6);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
   font-family: var(--font-mono);
   font-size: 0.78rem;
   line-height: 1.55;
@@ -758,9 +767,24 @@ select {
   border: 1px solid var(--red-border);
   color: var(--red);
   padding: 9px 12px;
-  border-radius: 7px;
+  border-radius: 10px;
   font-size: 0.8rem;
   margin-bottom: 14px;
+}
+
+/* Floating Liquid Glass WebGL Dock */
+.liquid-dock-shell {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+}
+
+.liquid-dock-host {
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 @media (max-width: 960px) {
