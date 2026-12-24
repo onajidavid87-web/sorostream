@@ -28,6 +28,8 @@ import {
   checkFreighterSession,
   connectFreighter,
   fetchAllOnChainStreams,
+  fundWithFriendbot,
+  isAccountFunded,
   shortenAddress,
   submitCancelStream,
   submitClaim,
@@ -72,6 +74,7 @@ interface TxNotice {
   kind: "info" | "success" | "error";
   message: string;
   txHash?: string;
+  showFriendbot?: boolean;
 }
 
 function computeVestedExact(stream: StreamItem, nowSec: number): number {
@@ -266,7 +269,7 @@ export default function App() {
 
   // Auto-detect existing Freighter permission on load
   useEffect(() => {
-    checkFreighterSession().then((addr) => {
+    checkFreighterSession().then(async (addr) => {
       if (addr) {
         setWalletAddress(addr);
         setRecipients((prev) =>
@@ -274,17 +277,23 @@ export default function App() {
             ? [{ address: addr, bps: 10000 }]
             : prev
         );
+        const funded = await isAccountFunded(addr);
+        if (!funded) {
+          setNotice({
+            kind: "info",
+            message: `Connected ${shortenAddress(addr)}, but this account isn't funded on Stellar Testnet yet.`,
+            showFriendbot: true,
+          });
+        }
       }
     });
   }, []);
 
-  // Load real on-chain Testnet streams
+  // Load real on-chain Testnet streams (always simulate using funded read account)
   const loadTestnetStreams = useCallback(async () => {
     setLoadingStreams(true);
     try {
-      const chainStreams = await fetchAllOnChainStreams(
-        walletAddress || TESTNET_CONFIG.readSourceAccount
-      );
+      const chainStreams = await fetchAllOnChainStreams(TESTNET_CONFIG.readSourceAccount);
       const mapped: StreamItem[] = chainStreams.map((cs) => ({
         id: cs.id,
         label: localLabels[cs.id] || `Soroban Stream #${cs.id}`,
@@ -332,13 +341,37 @@ export default function App() {
     } finally {
       setLoadingStreams(false);
     }
-  }, [walletAddress, localLabels]);
+  }, [localLabels]);
 
   useEffect(() => {
     if (mode === "testnet") {
       loadTestnetStreams();
     }
   }, [mode, loadTestnetStreams]);
+
+  async function handleFundWallet() {
+    if (!walletAddress) return;
+    setSubmitting(true);
+    setNotice({
+      kind: "info",
+      message: `Funding ${shortenAddress(walletAddress)} with 10,000 Testnet XLM via Friendbot...`,
+    });
+    try {
+      await fundWithFriendbot(walletAddress);
+      setNotice({
+        kind: "success",
+        message: `Funded ${shortenAddress(walletAddress)} on Stellar Testnet. You can now create and claim streams.`,
+      });
+    } catch (err) {
+      setNotice({
+        kind: "error",
+        message: err instanceof Error ? err.message : "Friendbot funding failed.",
+        showFriendbot: true,
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   async function handleConnectWallet() {
     if (walletAddress) {
@@ -354,7 +387,14 @@ export default function App() {
           ? [{ address, bps: 10000 }]
           : prev
       );
-      if (network && network.toUpperCase() !== "TESTNET") {
+      const funded = await isAccountFunded(address);
+      if (!funded) {
+        setNotice({
+          kind: "info",
+          message: `Connected ${shortenAddress(address)}, but this account isn't funded on Stellar Testnet yet.`,
+          showFriendbot: true,
+        });
+      } else if (network && network.toUpperCase() !== "TESTNET") {
         setNotice({
           kind: "info",
           message: `Connected ${shortenAddress(address)}, but Freighter is on ${network}. Switch Freighter to TESTNET before signing.`,
@@ -938,6 +978,16 @@ ${recips.map((r) => `    { address: "${r.address}", bps: ${r.bps} }`).join(",\n"
             <div className={`tx-banner ${notice.kind}`} role="status">
               <span>{notice.message}</span>
               <div className="tx-banner-actions">
+                {notice.showFriendbot && walletAddress && (
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-xs"
+                    disabled={submitting}
+                    onClick={handleFundWallet}
+                  >
+                    {submitting ? "Funding..." : "Fund with Friendbot"}
+                  </button>
+                )}
                 {notice.txHash && (
                   <a
                     className="tx-link"

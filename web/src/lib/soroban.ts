@@ -63,6 +63,27 @@ export function shortenAddress(addr: string): string {
   return `${addr.slice(0, 6)}...${addr.slice(-4)}`;
 }
 
+export async function isAccountFunded(address: string): Promise<boolean> {
+  try {
+    await server.getAccount(address);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function fundWithFriendbot(address: string): Promise<void> {
+  const res = await fetch(
+    `https://friendbot.stellar.org/?addr=${encodeURIComponent(address)}`
+  );
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    throw new Error(
+      text ? `Friendbot failed: ${text.slice(0, 140)}` : "Friendbot funding request failed."
+    );
+  }
+}
+
 export async function connectFreighter(): Promise<{
   address: string;
   network: string;
