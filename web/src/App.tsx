@@ -242,7 +242,7 @@ export default function App() {
   });
 
   const streams = mode === "testnet" ? liveStreams : demoStreams;
-  const [selectedId, setSelectedId] = useState<number>(1);
+  const [selectedId, setSelectedId] = useState<number>(0);
 
   // Create form state (defaults to XLM for easy Friendbot testing)
   const [label, setLabel] = useState("Contributor XLM Stream");
@@ -482,7 +482,7 @@ export default function App() {
   }, [streams, filter, nowSec, searchQuery]);
 
   const selectedStream =
-    streams.find((s) => s.id === selectedId) ?? filteredStreams[0] ?? streams[0];
+    filteredStreams.find((s) => s.id === selectedId) ?? filteredStreams[0] ?? null;
 
   function handleTimeJump(deltaSec: number) {
     setSimOffsetSec((v) => v + deltaSec);
