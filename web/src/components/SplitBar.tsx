@@ -1,17 +1,18 @@
 export const SPLIT_COLORS = [
-  "#F59E0B",
-  "#8B5CF6",
-  "#10B981",
-  "#38BDF8",
-  "#F472B6",
-  "#FB923C",
+  "#2563EB",
+  "#0D9488",
+  "#6366F1",
+  "#D97706",
+  "#E11D48",
+  "#0284C7",
 ];
 
 interface SplitBarProps {
   recipients: { address: string; bps: number }[];
+  showLegend?: boolean;
 }
 
-export function SplitBar({ recipients }: SplitBarProps) {
+export function SplitBar({ recipients, showLegend = false }: SplitBarProps) {
   return (
     <div className="split-bar-wrap">
       <div
@@ -34,6 +35,25 @@ export function SplitBar({ recipients }: SplitBarProps) {
           );
         })}
       </div>
+
+      {showLegend && recipients.length > 0 && (
+        <div className="split-legend">
+          {recipients.map((r, idx) => {
+            const pct = Math.max(0, Math.min(100, (r.bps || 0) / 100));
+            return (
+              <div className="split-legend-item" key={`${r.address}-${idx}`}>
+                <span
+                  className="swatch"
+                  style={{ backgroundColor: SPLIT_COLORS[idx % SPLIT_COLORS.length] }}
+                  aria-hidden="true"
+                />
+                <span className="mono">{r.address || `Recipient ${idx + 1}`}</span>
+                <span className="split-legend-pct">{pct.toFixed(1)}%</span>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

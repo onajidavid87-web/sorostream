@@ -6,6 +6,7 @@ import {
   nativeToScVal,
   rpc,
   scValToNative,
+  xdr,
 } from "@stellar/stellar-sdk";
 import { validateRecipients } from "./math.js";
 import type {
@@ -51,11 +52,19 @@ export class SoroStreamClient {
     }
 
     const account = await this.server.getAccount(params.sender);
-    const recipientsScVal = nativeToScVal(
-      params.recipients.map((r) => ({
-        address: new Address(r.address).toScVal(),
-        bps: r.bps,
-      }))
+    const recipientsScVal = xdr.ScVal.scvVec(
+      params.recipients.map((r) =>
+        xdr.ScVal.scvMap([
+          new xdr.ScMapEntry({
+            key: xdr.ScVal.scvSymbol("address"),
+            val: new Address(r.address).toScVal(),
+          }),
+          new xdr.ScMapEntry({
+            key: xdr.ScVal.scvSymbol("bps"),
+            val: nativeToScVal(r.bps, { type: "u32" }),
+          }),
+        ])
+      )
     );
 
     const tx = new TransactionBuilder(account, {

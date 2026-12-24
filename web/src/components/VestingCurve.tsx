@@ -9,6 +9,7 @@ interface VestingCurveProps {
   totalAmount: number;
   vestedAmount: number;
   token: string;
+  compact?: boolean;
 }
 
 export function VestingCurve({
@@ -22,6 +23,7 @@ export function VestingCurve({
   totalAmount,
   vestedAmount,
   token,
+  compact = false,
 }: VestingCurveProps) {
   const duration = Math.max(1, endTime - startTime);
   const effectiveNow = cancelled && cancelledAt < nowSec ? cancelledAt : nowSec;
@@ -29,104 +31,172 @@ export function VestingCurve({
 
   const cliffRatio = Math.min(Math.max((cliffTime - startTime) / duration, 0), 1);
   const nowRatio = Math.min(Math.max((clampedNow - startTime) / duration, 0), 1);
+  const vestedValRatio = nowRatio < cliffRatio ? 0 : nowRatio;
 
-  const W = 600;
-  const H = 64;
-  const padY = 6;
-  const innerH = H - padY * 2;
+  const W = 640;
+  const H = compact ? 96 : 128;
+  const padX = 8;
+  const padTop = 14;
+  const padBottom = 10;
+  const innerW = W - padX * 2;
+  const innerH = H - padTop - padBottom;
 
-  const toX = (ratio: number) => ratio * W;
-  const toY = (valRatio: number) => padY + (1 - valRatio) * innerH;
+  const toX = (ratio: number) => padX + ratio * innerW;
+  const toY = (valRatio: number) => padTop + (1 - valRatio) * innerH;
 
   const cliffX = toX(cliffRatio);
   const cliffY = toY(cliffRatio);
   const nowX = toX(nowRatio);
-  const nowY = toY(nowRatio < cliffRatio ? 0 : nowRatio);
+  const nowY = toY(vestedValRatio);
 
   const schedulePoints =
     cliffRatio > 0
       ? `${toX(0)},${toY(0)} ${cliffX},${toY(0)} ${cliffX},${cliffY} ${toX(1)},${toY(1)}`
       : `${toX(0)},${toY(0)} ${toX(1)},${toY(1)}`;
 
+  let vestedLinePoints = "";
   let vestedPolygon = "";
+
   if (nowRatio >= cliffRatio && nowRatio > 0) {
     if (cliffRatio > 0) {
+      vestedLinePoints = `${toX(0)},${toY(0)} ${cliffX},${toY(0)} ${cliffX},${cliffY} ${nowX},${nowY}`;
       vestedPolygon = `${cliffX},${toY(0)} ${cliffX},${cliffY} ${nowX},${nowY} ${nowX},${toY(0)}`;
     } else {
+      vestedLinePoints = `${toX(0)},${toY(0)} ${nowX},${nowY}`;
       vestedPolygon = `${toX(0)},${toY(0)} ${nowX},${nowY} ${nowX},${toY(0)}`;
     }
+  } else if (nowRatio > 0) {
+    vestedLinePoints = `${toX(0)},${toY(0)} ${nowX},${toY(0)}`;
   }
 
-  const pct = totalAmount > 0 ? Math.round((vestedAmount / totalAmount) * 100) : 0;
-  const gradId = `vestedFill-${streamId}`;
+  const pct = totalAmount > 0 ? Math.min(100, Math.round((vestedAmount / totalAmount) * 100)) : 0;
+  const gradId = `vestedGrad-${streamId}-${compact ? "c" : "f"}`;
+  const strokeColor = cancelled ? "#DC2626" : "#2563EB";
+  const stopColor = cancelled ? "#DC2626" : "#2563EB";
 
   return (
-    <div className="curve-box">
-      <div className="curve-caption">
-        <span>
-          {cliffTime > startTime
-            ? `Cliff unlock at ${Math.round(cliffRatio * 100)}%`
-            : "Linear continuous stream"}
-        </span>
-        <span className="mono">
-          {vestedAmount.toLocaleString()} / {totalAmount.toLocaleString()} {token} ({pct}%)
-        </span>
+    <div className="curve-card">
+      <div className="curve-top">
+        <div className="curve-title-group">
+          <span className="curve-heading">Vesting schedule</span>
+          <span className="curve-sub">
+            {cliffTime > startTime
+              ? `Cliff unlocks at ${Math.round(cliffRatio * 100)}%`
+              : "Continuous linear accrual"}
+          </span>
+        </div>
+        <div className="curve-figure">
+          <span className="curve-pct">{pct}%</span>
+          <span className="curve-amount">
+            {vestedAmount.toLocaleString()} / {totalAmount.toLocaleString()} {token}
+          </span>
+        </div>
       </div>
-      <div className="curve-svg-wrap">
-        <svg
-          viewBox={`0 0 ${W} ${H}`}
-          preserveAspectRatio="none"
-          style={{ width: "100%", height: "60px", display: "block" }}
-          role="img"
-          aria-label={`Vesting curve: ${pct}% vested (${vestedAmount} of ${totalAmount} ${token})`}
-        >
-          <defs>
-            <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#059669" stopOpacity="0.25" />
-              <stop offset="100%" stopColor="#059669" stopOpacity="0.03" />
-            </linearGradient>
-          </defs>
 
-          <line x1="0" y1={toY(0)} x2={W} y2={toY(0)} stroke="#E2E8F0" strokeWidth="1" />
+      <div className="curve-canvas">
+        <div className="curve-plot" style={{ height: compact ? "92px" : "124px" }}>
+          <svg
+            viewBox={`0 0 ${W} ${H}`}
+            preserveAspectRatio="none"
+            style={{ width: "100%", height: "100%", display: "block" }}
+            role="img"
+            aria-label={`Vesting curve: ${pct}% vested (${vestedAmount} of ${totalAmount} ${token})`}
+          >
+            <defs>
+              <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor={stopColor} stopOpacity="0.22" />
+                <stop offset="100%" stopColor={stopColor} stopOpacity="0.01" />
+              </linearGradient>
+            </defs>
 
-          <polyline
-            fill="none"
-            stroke="#94A3B8"
-            strokeWidth="1.5"
-            strokeDasharray="5 4"
-            vectorEffect="non-scaling-stroke"
-            points={schedulePoints}
-          />
+            {/* Subtle horizontal reference lines */}
+            {[0, 0.5, 1].map((level) => (
+              <line
+                key={level}
+                x1={padX}
+                y1={toY(level)}
+                x2={W - padX}
+                y2={toY(level)}
+                stroke={level === 0 ? "#E5E7EB" : "#F1F5F9"}
+                strokeWidth="1"
+                vectorEffect="non-scaling-stroke"
+              />
+            ))}
 
-          {vestedPolygon && <polygon points={vestedPolygon} fill={`url(#${gradId})`} />}
+            {/* Projected full schedule */}
+            <polyline
+              fill="none"
+              stroke="#CBD5E1"
+              strokeWidth="1.75"
+              strokeDasharray="5 4"
+              vectorEffect="non-scaling-stroke"
+              points={schedulePoints}
+            />
 
-          {cliffRatio > 0 && cliffRatio < 1 && (
+            {/* Vested area fill */}
+            {vestedPolygon && <polygon points={vestedPolygon} fill={`url(#${gradId})`} />}
+
+            {/* Vested solid trajectory */}
+            {vestedLinePoints && (
+              <polyline
+                fill="none"
+                stroke={strokeColor}
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                vectorEffect="non-scaling-stroke"
+                points={vestedLinePoints}
+              />
+            )}
+
+            {/* Cliff marker */}
+            {cliffRatio > 0 && cliffRatio < 1 && (
+              <line
+                x1={cliffX}
+                y1={padTop - 4}
+                x2={cliffX}
+                y2={H - padBottom}
+                stroke="#D97706"
+                strokeWidth="1.25"
+                strokeDasharray="3 3"
+                vectorEffect="non-scaling-stroke"
+              />
+            )}
+
+            {/* Current time cursor */}
             <line
-              x1={cliffX}
-              y1={0}
-              x2={cliffX}
-              y2={H}
-              stroke="#B45309"
+              x1={nowX}
+              y1={padTop - 4}
+              x2={nowX}
+              y2={H - padBottom}
+              stroke={strokeColor}
+              strokeOpacity="0.35"
               strokeWidth="1.25"
-              strokeDasharray="3 3"
               vectorEffect="non-scaling-stroke"
             />
-          )}
+          </svg>
 
-          <line
-            x1={nowX}
-            y1={0}
-            x2={nowX}
-            y2={H}
-            stroke={cancelled ? "#DC2626" : "#059669"}
-            strokeWidth="1.75"
-            vectorEffect="non-scaling-stroke"
+          <span
+            className={`curve-now-dot ${cancelled ? "cancelled" : ""}`}
+            style={{
+              left: `${(nowX / W) * 100}%`,
+              top: `${(nowY / H) * 100}%`,
+            }}
+            aria-hidden="true"
           />
-        </svg>
+        </div>
+
         <div className="curve-axis">
           <span>Start</span>
           {cliffRatio > 0 && cliffRatio < 1 && (
-            <span style={{ color: "#B45309" }}>Cliff ({Math.round(cliffRatio * 100)}%)</span>
+            <span
+              className="curve-axis-cliff"
+              style={{
+                left: `${Math.max(12, Math.min(86, (cliffX / W) * 100))}%`,
+              }}
+            >
+              Cliff ({Math.round(cliffRatio * 100)}%)
+            </span>
           )}
           <span>End</span>
         </div>
