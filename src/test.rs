@@ -176,3 +176,50 @@ fn cancel_stream_refunds_unvested_and_preserves_vested_claims() {
     assert_eq!(token.balance(&alice), 280);
     assert_eq!(token.balance(&bob), 120);
 }
+
+#[test]
+fn permissionless_claim_all_distributes_to_every_recipient() {
+    let env = Env::default();
+    let (client, sender, alice, bob, token_id, token, _) = setup(&env);
+
+    let recipients = vec![
+        &env,
+        RecipientInput {
+            address: alice.clone(),
+            bps: 6_000,
+        },
+        RecipientInput {
+            address: bob.clone(),
+            bps: 4_000,
+        },
+    ];
+
+    let stream_id = client.create_stream_split(
+        &sender,
+        &token_id,
+        &1_000,
+        &0,
+        &0,
+        &100,
+        &false,
+        &recipients,
+    );
+
+    // At t = 50: 500 vested -> claim_all pushes 300 to Alice and 200 to Bob in one call
+    env.ledger().with_mut(|l| l.timestamp = 50);
+    assert_eq!(client.claim_all(&stream_id), 500);
+    assert_eq!(token.balance(&alice), 300);
+    assert_eq!(token.balance(&bob), 200);
+
+    // Calling again immediately with nothing newly vested returns NothingToClaim
+    assert_eq!(
+        client.try_claim_all(&stream_id),
+        Err(Ok(StreamError::NothingToClaim))
+    );
+
+    // At t = 100: remaining 500 distributed cleanly
+    env.ledger().with_mut(|l| l.timestamp = 100);
+    assert_eq!(client.claim_all(&stream_id), 500);
+    assert_eq!(token.balance(&alice), 600);
+    assert_eq!(token.balance(&bob), 400);
+}

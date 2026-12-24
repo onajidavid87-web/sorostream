@@ -90,8 +90,8 @@ export class SoroStreamClient {
     return this.server.prepareTransaction(tx);
   }
 
-  async buildClaimTx(streamId: bigint, recipient: string) {
-    const account = await this.server.getAccount(recipient);
+  async buildClaimTx(streamId: bigint, recipient: string, caller?: string) {
+    const account = await this.server.getAccount(caller ?? recipient);
     const tx = new TransactionBuilder(account, {
       fee: "100000",
       networkPassphrase: this.networkPassphrase,
@@ -101,6 +101,24 @@ export class SoroStreamClient {
           "claim",
           nativeToScVal(streamId, { type: "u64" }),
           new Address(recipient).toScVal()
+        )
+      )
+      .setTimeout(60)
+      .build();
+
+    return this.server.prepareTransaction(tx);
+  }
+
+  async buildClaimAllTx(streamId: bigint, caller: string) {
+    const account = await this.server.getAccount(caller);
+    const tx = new TransactionBuilder(account, {
+      fee: "100000",
+      networkPassphrase: this.networkPassphrase,
+    })
+      .addOperation(
+        this.contract.call(
+          "claim_all",
+          nativeToScVal(streamId, { type: "u64" })
         )
       )
       .setTimeout(60)

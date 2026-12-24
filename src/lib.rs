@@ -149,10 +149,9 @@ impl SoroStream {
         Err(StreamError::RecipientNotFound)
     }
 
-    /// Claim all currently vested & unclaimed tokens for `recipient`.
+    /// Permissionlessly settle all currently vested & unclaimed tokens for `recipient`.
+    /// Anyone (recipient, sender, or keeper bot) may invoke this; funds always transfer strictly to `recipient`.
     pub fn claim(env: Env, stream_id: u64, recipient: Address) -> Result<i128, StreamError> {
-        recipient.require_auth();
-
         let key = DataKey::Stream(stream_id);
         let mut stream = load_stream(&env, stream_id)?;
         let vested = compute_vested(&stream, env.ledger().timestamp())?;
@@ -189,6 +188,50 @@ impl SoroStream {
         token_client.transfer(&env.current_contract_address(), &recipient, &payout);
 
         Ok(payout)
+    }
+
+    /// Permissionlessly distribute all currently vested & unclaimed tokens across every recipient in a single call.
+    /// Ideal for sender-triggered payouts or automated keeper bots so recipients receive funds without claiming.
+    pub fn claim_all(env: Env, stream_id: u64) -> Result<i128, StreamError> {
+        let key = DataKey::Stream(stream_id);
+        let mut stream = load_stream(&env, stream_id)?;
+        let vested = compute_vested(&stream, env.ledger().timestamp())?;
+
+        let mut updated_recipients: Vec<RecipientState> = Vec::new(&env);
+        let mut payouts: Vec<(Address, i128)> = Vec::new(&env);
+        let mut total_payout: i128 = 0;
+
+        for mut r in stream.recipients.iter() {
+            let share = recipient_share(vested, r.bps)?;
+            let delta = share.checked_sub(r.claimed).ok_or(StreamError::Overflow)?;
+            if delta > 0 {
+                r.claimed = share;
+                total_payout = total_payout
+                    .checked_add(delta)
+                    .ok_or(StreamError::Overflow)?;
+                payouts.push_back((r.address.clone(), delta));
+            }
+            updated_recipients.push_back(r);
+        }
+
+        if total_payout <= 0 {
+            return Err(StreamError::NothingToClaim);
+        }
+
+        // Effects before interactions
+        stream.recipients = updated_recipients;
+        env.storage().persistent().set(&key, &stream);
+        env.storage()
+            .persistent()
+            .extend_ttl(&key, PERSISTENT_TTL_THRESHOLD, PERSISTENT_TTL_EXTEND);
+
+        let token_client = token::Client::new(&env, &stream.token);
+        let contract_addr = env.current_contract_address();
+        for (addr, amount) in payouts.iter() {
+            token_client.transfer(&contract_addr, &addr, &amount);
+        }
+
+        Ok(total_payout)
     }
 
     /// Cancel a cancellable stream, refunding unvested tokens to the sender while preserving accrued recipient balances.

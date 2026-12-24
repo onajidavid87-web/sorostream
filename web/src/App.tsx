@@ -33,6 +33,7 @@ import {
   shortenAddress,
   submitCancelStream,
   submitClaim,
+  submitClaimAll,
   submitCreateStreamSplit,
   type TokenSymbol,
 } from "./lib/soroban";
@@ -633,23 +634,26 @@ export default function App() {
   async function handleClaim(streamId: number, addr: string) {
     if (mode === "testnet") {
       if (!walletAddress) {
-        setNotice({ kind: "error", message: "Connect your Freighter wallet to claim on Testnet." });
-        return;
-      }
-      if (walletAddress !== addr) {
         setNotice({
           kind: "error",
-          message: `Only recipient ${shortenAddress(addr)} can sign claim() for this allocation. Switch Freighter account to claim.`,
+          message: "Connect your Freighter wallet to push or claim payouts on Testnet.",
         });
         return;
       }
       setSubmitting(true);
-      setNotice({ kind: "info", message: `Submitting claim() for Stream #${streamId}...` });
+      setNotice({
+        kind: "info",
+        message: `Pushing vested payout to ${shortenAddress(addr)} on Stream #${streamId}...`,
+      });
       try {
-        const { hash } = await submitClaim({ streamId, recipient: walletAddress });
+        const { hash } = await submitClaim({
+          streamId,
+          recipient: addr,
+          caller: walletAddress,
+        });
         setNotice({
           kind: "success",
-          message: `Claim confirmed on Stellar Testnet for Stream #${streamId}.`,
+          message: `Payout settled directly to ${shortenAddress(addr)} on Stellar Testnet.`,
           txHash: hash,
         });
         await loadTestnetStreams();
@@ -693,7 +697,42 @@ export default function App() {
     );
   }
 
-  function handleClaimAllDemo(streamId: number) {
+  async function handleDistributeAll(streamId: number) {
+    if (mode === "testnet") {
+      if (!walletAddress) {
+        setNotice({
+          kind: "error",
+          message: "Connect your Freighter wallet to distribute payouts on Testnet.",
+        });
+        return;
+      }
+      setSubmitting(true);
+      setNotice({
+        kind: "info",
+        message: `Distributing vested funds to all recipients on Stream #${streamId}...`,
+      });
+      try {
+        const { hash } = await submitClaimAll({
+          streamId,
+          caller: walletAddress,
+        });
+        setNotice({
+          kind: "success",
+          message: `Distributed all vested funds directly to recipients on Stream #${streamId}.`,
+          txHash: hash,
+        });
+        await loadTestnetStreams();
+      } catch (err) {
+        setNotice({
+          kind: "error",
+          message: err instanceof Error ? err.message : "Distribute all transaction failed.",
+        });
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
+
     setDemoStreams((prev) =>
       prev.map((s) => {
         if (s.id !== streamId) return s;
@@ -1327,17 +1366,15 @@ ${recips.map((r) => `    { address: "${r.address}", bps: ${r.bps} }`).join(",\n"
 
                             <div className="section-bar">
                               <h3>Recipients ({selectedStream.recipients.length})</h3>
-                              {mode === "demo" && (
-                                <button
-                                  type="button"
-                                  className="btn btn-claim btn-xs"
-                                  disabled={totalClaimable <= 0}
-                                  onClick={() => handleClaimAllDemo(selectedStream.id)}
-                                >
-                                  Claim all ({formatAmount(totalClaimable, 2)}{" "}
-                                  {selectedStream.token})
-                                </button>
-                              )}
+                              <button
+                                type="button"
+                                className="btn btn-claim btn-xs"
+                                disabled={totalClaimable <= 0 || submitting}
+                                onClick={() => handleDistributeAll(selectedStream.id)}
+                              >
+                                Distribute all ({formatAmount(totalClaimable, 2)}{" "}
+                                {selectedStream.token})
+                              </button>
                             </div>
 
                             <SplitBar recipients={selectedStream.recipients} />
@@ -1347,7 +1384,6 @@ ${recips.map((r) => `    { address: "${r.address}", bps: ${r.bps} }`).join(",\n"
                                 <span>Recipient</span>
                                 <span>Share</span>
                                 <span className="num-right">Claimable</span>
-                                <span className="num-right hide-mobile">Claimed</span>
                                 <span className="num-right">Action</span>
                               </div>
                               {selectedStream.recipients.map((r, idx) => {
@@ -1377,17 +1413,11 @@ ${recips.map((r) => `    { address: "${r.address}", bps: ${r.bps} }`).join(",\n"
                                         {(r.bps / 100).toFixed(1)}%
                                       </span>
                                     </div>
-                                    <div
-                                      className="num-right"
-                                      style={{ fontWeight: 650, color: "var(--ink)" }}
-                                    >
-                                      {formatAmount(claimable, 3)} {selectedStream.token}
-                                    </div>
-                                    <div
-                                      className="num-right hide-mobile"
-                                      style={{ color: "var(--ink-muted)" }}
-                                    >
-                                      {formatAmount(r.claimed, 2)}
+                                    <div className="claim-stack">
+                                      <strong>
+                                        {formatAmount(claimable, 3)} {selectedStream.token}
+                                      </strong>
+                                      <span>{formatAmount(r.claimed, 2)} claimed</span>
                                     </div>
                                     <div className="num-right">
                                       <button
@@ -1793,7 +1823,11 @@ ${recips.map((r) => `    { address: "${r.address}", bps: ${r.bps} }`).join(",\n"
                       </div>
                       <div className="method-item">
                         <code>claim(stream_id, recipient)</code>
-                        <span>Transfers accrued vested share to the recipient address.</span>
+                        <span>Permissionlessly settles accrued share directly to recipient.</span>
+                      </div>
+                      <div className="method-item">
+                        <code>claim_all(stream_id)</code>
+                        <span>Batch-distributes vested funds to every recipient in one call.</span>
                       </div>
                       <div className="method-item">
                         <code>cancel_stream(stream_id)</code>

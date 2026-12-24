@@ -13,7 +13,7 @@ import {
 export const STROOPS_PER_TOKEN = 10_000_000;
 
 export const TESTNET_CONFIG = {
-  contractId: "CD6IQV5U4NFVLOV5ZU5PV7QFPOLWI33MLTXCP4M62BGU72QEZGPI22ZZ",
+  contractId: "CD5ZONLVUPJXNF4A6RREEA57PVYAHG445Z3RJHXVO3JUFULLFS6F35CS",
   rpcUrl: "https://soroban-testnet.stellar.org",
   networkPassphrase: Networks.TESTNET,
   explorerBase: "https://stellar.expert/explorer/testnet",
@@ -282,8 +282,9 @@ export async function submitCreateStreamSplit(params: {
 export async function submitClaim(params: {
   streamId: number;
   recipient: string;
+  caller: string;
 }): Promise<{ hash: string }> {
-  const account = await server.getAccount(params.recipient);
+  const account = await server.getAccount(params.caller);
   const tx = new TransactionBuilder(account, {
     fee: "100000",
     networkPassphrase: TESTNET_CONFIG.networkPassphrase,
@@ -299,7 +300,30 @@ export async function submitClaim(params: {
     .build();
 
   const prepared = await server.prepareTransaction(tx);
-  const hash = await signAndSend(prepared.toXDR(), params.recipient);
+  const hash = await signAndSend(prepared.toXDR(), params.caller);
+  return { hash };
+}
+
+export async function submitClaimAll(params: {
+  streamId: number;
+  caller: string;
+}): Promise<{ hash: string }> {
+  const account = await server.getAccount(params.caller);
+  const tx = new TransactionBuilder(account, {
+    fee: "100000",
+    networkPassphrase: TESTNET_CONFIG.networkPassphrase,
+  })
+    .addOperation(
+      contractInstance().call(
+        "claim_all",
+        nativeToScVal(BigInt(params.streamId), { type: "u64" })
+      )
+    )
+    .setTimeout(60)
+    .build();
+
+  const prepared = await server.prepareTransaction(tx);
+  const hash = await signAndSend(prepared.toXDR(), params.caller);
   return { hash };
 }
 
